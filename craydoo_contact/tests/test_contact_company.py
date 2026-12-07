@@ -1,18 +1,24 @@
 from odoo.tests import TransactionCase, tagged
 
 
-@tagged('post_install', '-at_install')
+@tagged("post_install", "-at_install")
 class TestContactCompany(TransactionCase):
 
     def test_create_flattens_into_contact_info(self):
-        company = self.env['cd.contact.company'].create({
-            'name': 'Acme Corp', 'city': 'Breda',
-        })
+        company = self.env["cd.contact.company"].create(
+            {
+                "name": "Acme Corp",
+                "city": "Breda",
+            }
+        )
         self.assertTrue(company.contact_info_id)
-        self.assertEqual(company.contact_info_id.name, 'Acme Corp')
+        self.assertEqual(company.contact_info_id.name, "Acme Corp")
 
     def test_vat_id_is_specific_to_company(self):
-        company = self.env['cd.contact.company'].create({
-            'name': 'Acme Corp', 'vat_id': 'NL123456789B01',
-        })
-        self.assertEqual(company.vat_id, 'NL123456789B01')
+        company = self.env["cd.contact.company"].create(
+            {
+                "name": "Acme Corp",
+                "vat_id": "NL123456789B01",
+            }
+        )
+        self.assertEqual(company.vat_id, "NL123456789B01")

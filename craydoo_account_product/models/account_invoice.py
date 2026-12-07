@@ -2,12 +2,12 @@ from odoo import fields, models
 
 
 class AccountInvoiceLine(models.Model):
-    _inherit = 'cd.account.invoice.line'
+    _inherit = "cd.account.invoice.line"
 
-    product_id = fields.Many2one('cd.product.variant')
+    product_id = fields.Many2one("cd.product.variant")
 
     def get_default_account_id(self):
-        """ Resolves the account from the line's product template, falling
+        """Resolves the account from the line's product template, falling
         back to its category and then the company's configured default -
         the same product-then-category-then-company fallback chain vanilla
         Odoo uses - before giving up to `super()`'s "nothing at this

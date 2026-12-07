@@ -2,42 +2,56 @@ from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 
-@tagged('post_install', '-at_install')
+@tagged("post_install", "-at_install")
 class TestAccountTransfer(TransactionCase):
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        ledger = cls.env['cd.account.ledger'].create({'name': 'Test Ledger'})
-        cls.account_a, cls.account_b, cls.account_c = cls.env['cd.account.account'].create([
-            {'name': 'A', 'code': '1', 'ledger_id': ledger.id},
-            {'name': 'B', 'code': '2', 'ledger_id': ledger.id},
-            {'name': 'C', 'code': '3', 'ledger_id': ledger.id},
-        ])
+        ledger = cls.env["cd.account.ledger"].create({"name": "Test Ledger"})
+        cls.account_a, cls.account_b, cls.account_c = cls.env[
+            "cd.account.account"
+        ].create(
+            [
+                {"name": "A", "code": "1", "ledger_id": ledger.id},
+                {"name": "B", "code": "2", "ledger_id": ledger.id},
+                {"name": "C", "code": "3", "ledger_id": ledger.id},
+            ]
+        )
         cls.ledger = ledger
 
     def _post(self, debit_account, credit_account, amount, date, backward_link_id=None):
-        transfer = self.env['cd.account.transfer'].create({
-            'date': date, 'ledger_id': self.ledger.id, 'type': 'invoice',
-            'debit_account_id': debit_account.id, 'credit_account_id': credit_account.id,
-            'backward_link_id': backward_link_id.id if backward_link_id else False,
-        })
-        self.env['cd.account.transfer.posted'].create({
-            'transfer_id': transfer.id,
-            'amount': amount,
-        })
+        transfer = self.env["cd.account.transfer"].create(
+            {
+                "date": date,
+                "ledger_id": self.ledger.id,
+                "type": "invoice",
+                "debit_account_id": debit_account.id,
+                "credit_account_id": credit_account.id,
+                "backward_link_id": backward_link_id.id if backward_link_id else False,
+            }
+        )
+        self.env["cd.account.transfer.posted"].create(
+            {
+                "transfer_id": transfer.id,
+                "amount": amount,
+            }
+        )
         return transfer
 
     def _balance(self, account, year):
-        return self.env['cd.account.fiscal.year.account.balance'].search([
-            ('account_id', '=', account.id), ('fiscal_year_id.year', '=', year),
-        ])
+        return self.env["cd.account.fiscal.year.account.balance"].search(
+            [
+                ("account_id", "=", account.id),
+                ("fiscal_year_id.year", "=", year),
+            ]
+        )
 
     def test_totals_stay_correct_across_several_transfers(self):
         # All within the same (safely past, never "current") fiscal year.
-        self._post(self.account_a, self.account_b, 100, '2020-01-10')
-        self._post(self.account_b, self.account_c, 50, '2020-02-10')
-        self._post(self.account_a, self.account_c, 30, '2020-03-10')
+        self._post(self.account_a, self.account_b, 100, "2020-01-10")
+        self._post(self.account_b, self.account_c, 50, "2020-02-10")
+        self._post(self.account_a, self.account_c, 30, "2020-03-10")
 
         balance_a = self._balance(self.account_a, 2020)
         balance_b = self._balance(self.account_b, 2020)
@@ -60,12 +74,14 @@ class TestAccountTransfer(TransactionCase):
         # cd.account.account totals sum/filter across its fiscal year balances.
         self.assertEqual(self.account_a.debit_total, 130)
         self.assertEqual(self.account_a.credit_total, 0)
-        self.assertEqual(self.account_a.debit_year_total, 0)  # 2020 isn't the current year
+        self.assertEqual(
+            self.account_a.debit_year_total, 0
+        )  # 2020 isn't the current year
         self.assertEqual(self.account_a.credit_year_total, 0)
 
     def test_opening_balance_carries_forward_to_next_year(self):
-        self._post(self.account_a, self.account_b, 100, '2020-06-01')
-        self._post(self.account_a, self.account_b, 40, '2021-01-15')
+        self._post(self.account_a, self.account_b, 100, "2020-06-01")
+        self._post(self.account_a, self.account_b, 40, "2021-01-15")
 
         balance_2020 = self._balance(self.account_a, 2020)
         balance_2021 = self._balance(self.account_a, 2021)
@@ -85,11 +101,15 @@ class TestAccountTransfer(TransactionCase):
         self.assertEqual(balance_2021.closing_balance, -140)
 
     def test_linked_ids_walks_the_whole_chain_both_ways(self):
-        t1 = self._post(self.account_a, self.account_b, 10, '2020-01-01')
-        t2 = self._post(self.account_a, self.account_c, 20, '2020-01-01', backward_link_id=t1)
-        t3 = self._post(self.account_b, self.account_c, 30, '2020-01-01', backward_link_id=t2)
+        t1 = self._post(self.account_a, self.account_b, 10, "2020-01-01")
+        t2 = self._post(
+            self.account_a, self.account_c, 20, "2020-01-01", backward_link_id=t1
+        )
+        t3 = self._post(
+            self.account_b, self.account_c, 30, "2020-01-01", backward_link_id=t2
+        )
         # Not part of the chain - no backward link set.
-        t4 = self._post(self.account_a, self.account_b, 40, '2020-01-01')
+        t4 = self._post(self.account_a, self.account_b, 40, "2020-01-01")
 
         self.assertEqual(t1.linked_ids, t2 | t3)
         self.assertEqual(t2.linked_ids, t1 | t3)
@@ -97,8 +117,8 @@ class TestAccountTransfer(TransactionCase):
         self.assertFalse(t4.linked_ids)
 
     def test_transfer_is_immutable(self):
-        transfer = self._post(self.account_a, self.account_b, 10, '2020-01-01')
+        transfer = self._post(self.account_a, self.account_b, 10, "2020-01-01")
         with self.assertRaises(UserError):
-            transfer.write({'date': '2020-01-02'})
+            transfer.write({"date": "2020-01-02"})
         with self.assertRaises(UserError):
             transfer.unlink()

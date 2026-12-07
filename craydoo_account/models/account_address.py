@@ -2,7 +2,8 @@ from odoo import _, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL
 
-_IMMUTABLE_SQL = SQL("""
+_IMMUTABLE_SQL = SQL(
+    """
     CREATE OR REPLACE FUNCTION cd_account_address_immutable()
     RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN
@@ -13,11 +14,12 @@ _IMMUTABLE_SQL = SQL("""
     CREATE TRIGGER cd_account_address_immutable
         BEFORE UPDATE ON cd_account_address
         FOR EACH ROW EXECUTE FUNCTION cd_account_address_immutable();
-""")
+"""
+)
 
 
 class AccountAddress(models.Model):
-    """ Frozen snapshot of the subset of a `cd.contact.info`'s fields that
+    """Frozen snapshot of the subset of a `cd.contact.info`'s fields that
     are relevant to invoicing (shared with it via `cd.contact.address_mixin`
     from craydoo_contact, so the two stay structurally identical). Rows are
     interned by `cd.contact.info.get_address` - find-or-create on the full
@@ -34,15 +36,16 @@ class AccountAddress(models.Model):
     eventually links to it is expected to do so with `ondelete='restrict'`,
     so deletion is blocked by that foreign key for as long as it's in use.
     """
-    _name = 'cd.account.address'
-    _description = 'Invoice Address'
-    _inherit = ['cd.contact.address_mixin']
 
-    source_id = fields.Many2one('cd.contact.info', readonly=True, index=True)
+    _name = "cd.account.address"
+    _description = "Invoice Address"
+    _inherit = ["cd.contact.address_mixin"]
+
+    source_id = fields.Many2one("cd.contact.info", readonly=True, index=True)
 
     _unique = models.Constraint(
-        'UNIQUE (name, street, house, address_extra, city, zip, state_id, country_id)',
-        'This address already exists.',
+        "UNIQUE (name, street, house, address_extra, city, zip, state_id, country_id)",
+        "This address already exists.",
     )
 
     def _auto_init(self):
