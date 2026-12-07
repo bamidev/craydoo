@@ -8,4 +8,7 @@ access_cd_stock_transfer_user,cd.stock.transfer.user,cd.stock.transfer,base.grou
 access_cd_stock_transfer_plan_user,cd.stock.transfer.plan.user,cd.stock.transfer.plan,base.group_user,cr,
 access_cd_stock_picking_order_user,cd.stock.picking.order.user,cd.stock.picking.order,base.group_user,crud,
 access_cd_stock_picking_order_line_user,cd.stock.picking.order.line.user,cd.stock.picking.order.line,base.group_user,crud,
+access_cd_stock_picking_order_draft_user,cd.stock.picking.order.draft.user,cd.stock.picking.order.draft,base.group_user,crud,
+access_cd_stock_picking_type_admin,cd.stock.picking.type.admin,cd.stock.picking.type,group_stock_admin,crud,
+access_cd_stock_picking_type_user,cd.stock.picking.type.user,cd.stock.picking.type,base.group_user,r,
 access_cd_product_template_enable_tracking_wizard_admin,cd.product.template.enable.tracking.wizard.admin,cd.product.template.enable.tracking.wizard,group_stock_admin,crud,

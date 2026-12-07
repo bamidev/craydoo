@@ -1,0 +1,191 @@
+from odoo import _, fields, models
+from odoo.exceptions import UserError
+
+
+class PurchaseOrder(models.Model):
+    """ A vendor bill, in effect: posting it (`action_confirm`) creates the
+    ledger transfers debiting an expense account per line (falling back to
+    `expense_account_id`) and crediting `payable_account_id` - the mirror
+    image of `cd.account.invoice.draft.action_post`, where the constant
+    side is debited (receivable) instead of credited (payable).
+    """
+    _name = 'cd.purchase.order'
+    _description = 'Purchase Order'
+    _inherit = [
+        'mail.thread', 'mail.thread.subject.suggested', 'mail.activity.mixin',
+        'cd.account.order.amount.mixin',
+    ]
+    _order = 'date desc, name desc'
+
+    name = fields.Char(required=True, copy=False, default='/')
+    vendor_contact_id = fields.Many2one('cd.contact.info', required=True, string="Vendor")
+    vendor_address_id = fields.Many2one(
+        'cd.account.address', readonly=True, copy=False, ondelete='restrict')
+    date = fields.Date(required=True, default=lambda self: fields.Date.context_today(self))
+    currency_id = fields.Many2one(
+        'res.currency', required=True, default=lambda self: self.env.company.currency_id)
+    company_id = fields.Many2one(
+        'res.company', required=True, default=lambda self: self.env.company)
+    state = fields.Selection([
+        ('draft', 'Draft'),
+        ('done', 'Done'),
+    ], required=True, default='draft', copy=False)
+
+    line_ids = fields.One2many('cd.purchase.order.line', 'order_id', copy=True)
+    transfer_id = fields.Many2one('cd.account.transfer', copy=False, index=True, readonly=True)
+
+    expense_account_id = fields.Many2one(
+        'cd.account.account', default=lambda self: self.env.company.default_expense_account_id)
+    payable_account_id = fields.Many2one(
+        'cd.account.account', default=lambda self: self.env.company.default_payable_account_id)
+
+    def _tax_breakdown(self):
+        """ `{tax: amount}` for every tax used on this order's lines,
+        amount aggregated across all lines it applies to.
+        """
+        self.ensure_one()
+        totals = {}
+        for line in self.line_ids:
+            base = line.amount_unit * line.quantity
+            for tax in line.tax_ids:
+                totals[tax] = totals.get(tax, 0) + tax._compute_amount(base, line.quantity)
+        return totals
+
+    def _tax_legs(self):
+        """ `(account, amount)` pairs (amount in minor currency units) for
+        every tax used on this order, split across that tax's configured
+        `cd.account.tax.allocation.line`s by `percentage`. The last
+        allocation line of each tax absorbs that tax's own rounding, so
+        the legs for one tax always sum to exactly that tax's amount.
+        """
+        self.ensure_one()
+        legs = []
+        for tax, amount in self._tax_breakdown().items():
+            if not amount:
+                continue
+            allocations = tax.invoice_line_ids
+            if not allocations:
+                raise UserError(_(
+                    "%(tax)s has no configured account allocation - set up where "
+                    "its amount should post before confirming a purchase order with it.",
+                    tax=tax.name))
+
+            tax_amount = amount
+            allocated = 0
+            for i, allocation in enumerate(allocations):
+                if not allocation.account_id:
+                    raise UserError(_(
+                        "One of %(tax)s's allocations has no destination account.", tax=tax.name))
+                if i == len(allocations) - 1:
+                    portion = tax_amount - allocated
+                else:
+                    portion = round(tax_amount * allocation.percentage / 100.0)
+                allocated += portion
+                legs.append((allocation.account_id, portion))
+        return legs
+
+    def _expense_legs(self, expense_amount, fallback_account):
+        """ `(account, amount)` pairs (amount in minor currency units) for
+        this order's pre-tax expense (`expense_amount`), split across its
+        lines by the account each one resolves via
+        `cd.purchase.order.line.get_default_account_id` (falling back to
+        `fallback_account` when a line doesn't resolve one), then grouped.
+        The last line absorbs whatever's left of `expense_amount` after the
+        others, so the legs always sum to exactly `expense_amount`.
+        """
+        self.ensure_one()
+        lines = self.line_ids
+        totals = {}
+        allocated = 0
+        for i, line in enumerate(lines):
+            account = line.get_default_account_id() or fallback_account
+            if not account:
+                raise UserError(_(
+                    "%(line)s has no account configured to post to.", line=line.name))
+            if i == len(lines) - 1:
+                portion = expense_amount - allocated
+            else:
+                portion = line.amount_untaxed
+            allocated += portion
+            totals[account] = totals.get(account, 0) + portion
+        return list(totals.items())
+
+    def action_confirm(self):
+        for order in self:
+            if order.state == 'done':
+                raise UserError(_("This purchase order is already confirmed."))
+            if not order.line_ids:
+                raise UserError(_("This purchase order has no lines."))
+
+            expense_account = order.expense_account_id
+            payable_account = order.payable_account_id
+            if not expense_account or not payable_account:
+                raise UserError(_(
+                    "No expense/payable account configured for this purchase order, its "
+                    "company, or the Accounting settings."))
+            ledger = payable_account.ledger_id
+
+            order.vendor_address_id = order.vendor_contact_id.get_address()
+            if order.name == '/':
+                order.name = self.env['ir.sequence'].next_by_code('cd.purchase.order') or '/'
+
+            tax_legs = order._tax_legs()
+            expense_amount = order.amount_total - sum(amount for _account, amount in tax_legs)
+            expense_legs = order._expense_legs(expense_amount, expense_account)
+
+            legs = expense_legs + tax_legs
+            for account, _amount in legs:
+                if account.ledger_id != ledger:
+                    raise UserError(_(
+                        "%(account)s doesn't belong to the same ledger as %(payable_account)s.",
+                        account=account.name, payable_account=payable_account.name))
+
+            last_transfer = None
+            for account, amount in legs:
+                transfer_draft = self.env['cd.account.transfer.draft'].create({
+                    'date': fields.Date.context_today(self),
+                    'ledger_id': ledger.id,
+                    'type': 'purchase',
+                    'amount': amount,
+                    'currency_id': order.currency_id.id,
+                    'debit_account_id': account.id,
+                    'credit_account_id': payable_account.id,
+                    'backward_link_id': last_transfer.id if last_transfer else False,
+                    'billing_contact_id': order.vendor_contact_id.id,
+                })
+                last_transfer = transfer_draft.action_post()
+
+            order.transfer_id = last_transfer.id
+            order.date = last_transfer.date
+            order.state = 'done'
+
+
+class PurchaseOrderLine(models.Model):
+    _name = 'cd.purchase.order.line'
+    _description = 'Purchase Order Line'
+    _inherit = ['cd.account.order.line.amount.mixin']
+
+    order_id = fields.Many2one('cd.purchase.order', required=True, ondelete='cascade')
+    sequence = fields.Integer(default=10)
+    name = fields.Char()
+    product_id = fields.Many2one('cd.product.variant')
+    quantity = fields.Integer(default=1)
+    currency_id = fields.Many2one(related='order_id.currency_id')
+
+    state = fields.Selection(related='order_id.state', store=True)
+
+    def get_default_account_id(self):
+        """ The account this line's expense should post to: the product
+        template's own expense account, falling back to its category's -
+        the same product-then-category fallback chain
+        `cd.account.invoice.line.get_default_account_id` uses - leaving
+        the caller (`cd.purchase.order._expense_legs`) to fall back
+        further to the order's `expense_account_id` if neither resolves.
+        `cd.product.variant` has no account of its own - only the
+        template/category do.
+        """
+        self.ensure_one()
+        if not self.product_id:
+            return self.env['cd.account.account']
+        template = self.product_id.template_id
+        return template.expense_account_id or template.category_id.expense_account_id

@@ -1,0 +1,148 @@
+<odoo>
+    <record id="view_sale_order_draft_form" model="ir.ui.view">
+        <field name="name">cd.sale.order.draft.form</field>
+        <field name="model">cd.sale.order.draft</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm"
+                            invisible="state == 'done'" class="btn-primary"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <h1><field name="name" readonly="state == 'done'" placeholder="Order reference"/></h1>
+                    <group>
+                        <field name="customer_contact_id" readonly="state == 'done'"/>
+                        <field name="date" readonly="state == 'done'"/>
+                        <field name="currency_id" readonly="state == 'done'"/>
+                    </group>
+                    <notebook>
+                        <page string="Order Lines">
+                            <field name="line_ids" readonly="state == 'done'">
+                                <list editable="bottom">
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="product_id"/>
+                                    <field name="name"/>
+                                    <field name="quantity"/>
+                                    <field name="amount_unit_currency"/>
+                                    <field name="tax_ids" widget="many2many_tags"/>
+                                    <field name="amount_untaxed_currency" readonly="1"/>
+                                    <field name="amount_total_currency" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Accounting">
+                            <group>
+                                <field name="income_account_id" readonly="state == 'done'"/>
+                                <field name="receivable_account_id" readonly="state == 'done'"/>
+                            </group>
+                        </page>
+                    </notebook>
+                    <group class="oe_subtotal_footer">
+                        <field name="amount_untaxed_currency"/>
+                        <field name="amount_tax_currency"/>
+                        <field name="amount_total_currency"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sale_order_draft_new" model="ir.actions.act_window">
+        <field name="name">New Sale Order</field>
+        <field name="res_model">cd.sale.order.draft</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_sale_order_draft_form"/>
+    </record>
+
+    <record id="view_sale_order_list" model="ir.ui.view">
+        <field name="name">cd.sale.order.list</field>
+        <field name="model">cd.sale.order</field>
+        <field name="arch" type="xml">
+            <list create="false">
+                <header>
+                    <button type="action" name="%(craydoo_sale.action_sale_order_draft_new)d"
+                            string="New" class="btn-primary" display="always"/>
+                </header>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="name"/>
+                <field name="customer_contact_id"/>
+                <field name="date"/>
+                <field name="amount_total_currency"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sale_order_form" model="ir.ui.view">
+        <field name="name">cd.sale.order.form</field>
+        <field name="model">cd.sale.order</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <sheet>
+                    <group>
+                        <field name="customer_contact_id"/>
+                        <field name="date"/>
+                        <field name="currency_id"/>
+                        <field name="invoice_id"/>
+                    </group>
+                    <notebook>
+                        <page string="Order Lines">
+                            <field name="line_ids">
+                                <list>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="product_id"/>
+                                    <field name="name"/>
+                                    <field name="quantity"/>
+                                    <field name="amount_unit_currency"/>
+                                    <field name="tax_ids" widget="many2many_tags"/>
+                                    <field name="amount_untaxed_currency"/>
+                                    <field name="amount_total_currency"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group class="oe_subtotal_footer">
+                        <field name="amount_untaxed_currency"/>
+                        <field name="amount_tax_currency"/>
+                        <field name="amount_total_currency"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sale_order" model="ir.actions.act_window">
+        <field name="name">Sale Orders</field>
+        <field name="res_model">cd.sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('invoice_id', '!=', False)]</field>
+    </record>
+
+    <record id="view_sale_order_draft_list" model="ir.ui.view">
+        <field name="name">cd.sale.order.draft.list</field>
+        <field name="model">cd.sale.order.draft</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="name"/>
+                <field name="customer_contact_id"/>
+                <field name="date"/>
+                <field name="amount_total_currency"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_sale_order_draft" model="ir.actions.act_window">
+        <field name="name">Draft Sale Orders</field>
+        <field name="res_model">cd.sale.order.draft</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_sale_root" name="Sale"/>
+    <menuitem id="menu_sale_order" name="Orders" parent="menu_sale_root"/>
+    <menuitem id="menu_sale_order_confirmed" name="Orders" parent="menu_sale_order"
+              action="action_sale_order" sequence="10"/>
+    <menuitem id="menu_sale_order_draft" name="Drafts" parent="menu_sale_order"
+              action="action_sale_order_draft" sequence="20"/>
+</odoo>

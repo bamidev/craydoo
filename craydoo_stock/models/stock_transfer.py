@@ -67,7 +67,7 @@ class StockTransfer(models.Model):
             self._check_tracking(vals)
         transfers = super().create(vals_list)
         for transfer in transfers:
-            transfer._bump_quantity(transfer.location_id.id, -transfer.quantity)
+            transfer._bump_quantity(transfer.location_src_id.id, -transfer.quantity)
             transfer._bump_quantity(transfer.location_dest_id.id, transfer.quantity)
         return transfers
 

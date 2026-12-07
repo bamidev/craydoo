@@ -1,0 +1,24 @@
+<odoo>
+    <record id="view_product_template_form_inherit_craydoo_purchase" model="ir.ui.view">
+        <field name="name">cd.product.template.form.inherit.craydoo.purchase</field>
+        <field name="model">cd.product.template</field>
+        <field name="inherit_id" ref="craydoo_product.view_product_template_form"/>
+        <field name="arch" type="xml">
+            <field name="attributes" position="after">
+                <notebook>
+                    <page string="Vendors">
+                        <field name="supplierinfo_ids">
+                            <list editable="bottom">
+                                <field name="currency_id" column_invisible="1"/>
+                                <field name="partner_id"/>
+                                <field name="price_currency"/>
+                                <field name="min_quantity"/>
+                                <field name="delay"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </field>
+        </field>
+    </record>
+</odoo>

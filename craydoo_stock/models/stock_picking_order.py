@@ -9,8 +9,8 @@ ORDER_STATES = [
 
 class StockPickingOrder(models.Model):
     """ A document describing which products need to move where - mutable
-    while in `draft`. Validating it creates the actual `cd.stock.transfer`s
-    (one per line), grouped into a single new `cd.stock.transfer.group`.
+    while in `draft`. Validating it creates the actual `cd.stock.transfer`s,
+    one per line.
     """
     _name = 'cd.stock.picking.order'
     _description = 'Picking Order'
@@ -18,6 +18,7 @@ class StockPickingOrder(models.Model):
     name = fields.Char(
         required=True, readonly=True, copy=False,
         default=lambda self: self.env['ir.sequence'].next_by_code('cd.stock.picking.order'))
+    picking_type_id = fields.Many2one('cd.stock.picking.type', required=True)
     state = fields.Selection(ORDER_STATES, required=True, readonly=True, default='draft')
     order_line_ids = fields.One2many('cd.stock.picking.order.line', 'order_id')
 
@@ -28,19 +29,28 @@ class StockPickingOrder(models.Model):
             if not order.order_line_ids:
                 raise UserError(_("Add at least one line before validating."))
 
-            group = self.env['cd.stock.transfer.group'].create({})
             for line in order.order_line_ids:
                 self.env['cd.stock.transfer'].create({
                     'date': fields.Date.context_today(self),
                     'product_id': line.product_id.id,
                     'quantity': line.quantity,
-                    'location_id': line.location_id.id,
+                    'location_src_id': line.location_src_id.id,
                     'location_dest_id': line.location_dest_id.id,
-                    'group_id': group.id,
+                    'lot_id': line.lot_id.id,
+                    'serial_id': line.serial_id.id,
                 })
 
-            order.group_id = group.id
             order.state = 'done'
+
+
+class StockPickingOrderDraft(models.Model):
+    _name = "cd.stock.picking.order.draft"
+    _inherits = {'cd.stock.picking.order': 'order_id'}
+
+    order_id = fields.Many2one("cd.stock.picking.order")
+
+    default_location_src_id = fields.Many2one('cd.stock.location')
+    default_location_dest_id = fields.Many2one('cd.stock.location')
 
 
 class StockPickingOrderLine(models.Model):
@@ -53,3 +63,5 @@ class StockPickingOrderLine(models.Model):
     location_src_id = fields.Many2one('cd.stock.location', required=True)
     location_dest_id = fields.Many2one('cd.stock.location', required=True)
     plan_id = fields.Many2one('cd.stock.transfer.plan', readonly=True, copy=False)
+    lot_id = fields.Many2one('cd.stock.lot')
+    serial_id = fields.Many2one('cd.stock.serial')

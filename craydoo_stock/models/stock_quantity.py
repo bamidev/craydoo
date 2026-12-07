@@ -31,9 +31,9 @@ class StockQuantity(models.Model):
                 """
                 SELECT
                     COALESCE(SUM(quantity) FILTER (WHERE location_dest_id = %s), 0)
-                    - COALESCE(SUM(quantity) FILTER (WHERE location_id = %s), 0)
+                    - COALESCE(SUM(quantity) FILTER (WHERE location_src_id = %s), 0)
                 FROM %s
-                WHERE product_id = %s AND (location_id = %s OR location_dest_id = %s)
+                WHERE product_id = %s AND (location_src_id = %s OR location_dest_id = %s)
                 """,
                 quantity.location_id.id, quantity.location_id.id, SQL.identifier(transfer_table),
                 quantity.product_id.id, quantity.location_id.id, quantity.location_id.id,

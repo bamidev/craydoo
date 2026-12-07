@@ -1,0 +1,34 @@
+<odoo>
+    <record id="view_stock_picking_type_list" model="ir.ui.view">
+        <field name="name">cd.stock.picking.type.list</field>
+        <field name="model">cd.stock.picking.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stock_picking_type_form" model="ir.ui.view">
+        <field name="name">cd.stock.picking.type.form</field>
+        <field name="model">cd.stock.picking.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stock_picking_type" model="ir.actions.act_window">
+        <field name="name">Picking Types</field>
+        <field name="res_model">cd.stock.picking.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_stock_picking_type" name="Picking Types" parent="menu_stock_config"
+              action="action_stock_picking_type" sequence="30"/>
+</odoo>

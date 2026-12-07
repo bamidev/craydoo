@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_cd_sale_order_user,cd.sale.order.user,cd.sale.order,group_sale_user,crud,
+access_cd_sale_order_draft_user,cd.sale.order.draft.user,cd.sale.order.draft,group_sale_user,crud,
+access_cd_sale_order_line_user,cd.sale.order.line.user,cd.sale.order.line,group_sale_user,crud,

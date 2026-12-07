@@ -15,6 +15,7 @@
         'views/stock_quantity_views.xml',
         'views/stock_serial_lot_views.xml',
         'views/stock_transfer_views.xml',
+        'views/stock_picking_type_views.xml',
         'views/stock_picking_order_views.xml',
         'views/product_template_views.xml',
         'views/product_template_enable_tracking_wizard_views.xml',
