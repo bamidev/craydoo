@@ -30,6 +30,13 @@
                 "88"
               ];
             };
+            eslint = {
+              enable = true;
+              args = [
+                "--color"
+                "--fix"
+              ];
+            };
             nixfmt.enable = true;
             prettier = {
               enable = true;
