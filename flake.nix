@@ -24,6 +24,8 @@
             black
           ];
         };
+
+        formatter = self.checks.${system}.pre-commit-check.formatter;
       }
     );
 }
