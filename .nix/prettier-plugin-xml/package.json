@@ -1,0 +1,8 @@
+{
+  "name": "prettier-plugin-xml-bundle",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@prettier/plugin-xml": "^3.4.2"
+  }
+}

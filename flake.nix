@@ -52,6 +52,21 @@
           ps.pylint-odoo
           odoo
         ]);
+
+        # @prettier/plugin-xml (+ its dependency tree), vendored via a local
+        # package.json/package-lock.json, so the Nix-built prettier binary
+        # can load it by path instead of needing an npm install in the repo.
+        prettierPluginXml = pkgs.buildNpmPackage {
+          pname = "prettier-plugin-xml";
+          version = "1.0.0";
+          src = ./.nix/prettier-plugin-xml;
+          npmDepsHash = "sha256-zg6z3UhmjgLZ2hNCHmGbM+MbwBc8ea3+Er0wQYPLww8=";
+          dontNpmBuild = true;
+          installPhase = ''
+            mkdir -p $out
+            cp -r node_modules $out/
+          '';
+        };
       in
       {
         checks.pre-commit-check = git-hooks.lib.${system}.run {
@@ -74,6 +89,9 @@
             nixfmt.enable = true;
             prettier = {
               enable = true;
+              settings.plugins = [
+                "${prettierPluginXml}/node_modules/@prettier/plugin-xml/src/plugin.js"
+              ];
               args = [
                 "--write"
                 "--list-different"
