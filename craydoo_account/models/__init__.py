@@ -1,4 +1,5 @@
 from . import account_locked_mixin
+from . import account_order_amount_mixin
 from . import account_address
 from . import contact_info
 from . import account_ledger
