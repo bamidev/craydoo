@@ -23,6 +23,13 @@
         checks.pre-commit-check = git-hooks.lib.${system}.run {
           src = ./.;
           hooks = {
+            black = {
+              enable = true;
+              args = [
+                "--line-length"
+                "88"
+              ];
+            };
             nixfmt.enable = true;
           };
         };
