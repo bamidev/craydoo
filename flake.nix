@@ -18,6 +18,40 @@
       system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
+
+        # Odoo as a Python package as a Nix derivation
+        odoo = pkgs.python3.pkgs.buildPythonPackage {
+          pname = "odoo";
+          version = "20.0-fcffdab9";
+          format = "other";
+
+          src = pkgs.fetchFromGitHub {
+            owner = "odoo";
+            repo = "odoo";
+            rev = "fcffdab9089a31e8a00e5662e1d138eb6f5339a5";
+            hash = "sha256-Zw/TuhZHbLBtPVlrSBMj0h8birbBdVS+pvnYKg4+StA=";
+          };
+
+          dontBuild = true;
+          doCheck = false;
+
+          installPhase = ''
+            mkdir -p $out/${pkgs.python3.sitePackages}
+            cp -r odoo $out/${pkgs.python3.sitePackages}/
+          '';
+
+          meta = {
+            description = "Open Source ERP and CRM (source tree only, for static analysis)";
+            homepage = "https://www.odoo.com/";
+            license = pkgs.lib.licenses.lgpl3Only;
+          };
+        };
+
+        pythonInterpreterPackage = pkgs.python3.withPackages (ps: [
+          ps.pylint
+          ps.pylint-odoo
+          odoo
+        ]);
       in
       {
         checks.pre-commit-check = git-hooks.lib.${system}.run {
@@ -45,6 +79,11 @@
                 "--list-different"
                 "--ignore-unknown"
               ];
+            };
+            pylint = {
+              enable = true;
+              package = pythonInterpreterPackage;
+              args = [ "--load-plugins=pylint_odoo" ];
             };
           };
         };
