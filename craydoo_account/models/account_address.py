@@ -2,8 +2,7 @@ from odoo import _, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL
 
-_IMMUTABLE_SQL = SQL(
-    """
+_IMMUTABLE_SQL = SQL("""
     CREATE OR REPLACE FUNCTION cd_account_address_immutable()
     RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN
@@ -14,8 +13,7 @@ _IMMUTABLE_SQL = SQL(
     CREATE TRIGGER cd_account_address_immutable
         BEFORE UPDATE ON cd_account_address
         FOR EACH ROW EXECUTE FUNCTION cd_account_address_immutable();
-"""
-)
+""")
 
 
 class AccountAddress(models.Model):

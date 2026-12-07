@@ -35,8 +35,7 @@ def _immutable_sql(table, immutable_columns):
     function = f"{table}_immutable"
     old_row = ", ".join(f"OLD.{column}" for column in immutable_columns)
     new_row = ", ".join(f"NEW.{column}" for column in immutable_columns)
-    return SQL(
-        f"""
+    return SQL(f"""
         CREATE OR REPLACE FUNCTION {function}()
         RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN
@@ -52,8 +51,7 @@ def _immutable_sql(table, immutable_columns):
         CREATE TRIGGER {function}
             BEFORE UPDATE OR DELETE ON {table}
             FOR EACH ROW EXECUTE FUNCTION {function}();
-    """
-    )
+    """)
 
 
 def _convert_to_ledger_amount(amount, currency, ledger_currency, company):
