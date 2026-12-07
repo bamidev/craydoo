@@ -31,6 +31,14 @@
               ];
             };
             nixfmt.enable = true;
+            prettier = {
+              enable = true;
+              args = [
+                "--write"
+                "--list-different"
+                "--ignore-unknown"
+              ];
+            };
           };
         };
 
