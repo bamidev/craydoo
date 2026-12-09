@@ -4,10 +4,13 @@
         <field name="model">cd.account.account</field>
         <field name="arch" type="xml">
             <search>
-                <field name="name"/>
-                <field name="code"/>
-                <filter name="current_ledger" string="My Company's Ledger"
-                        domain="[('ledger_id.company_ids', 'in', allowed_company_ids)]"/>
+                <field name="name" />
+                <field name="code" />
+                <filter
+          name="current_ledger"
+          string="My Company's Ledger"
+          domain="[('ledger_id.company_ids', 'in', allowed_company_ids)]"
+        />
             </search>
         </field>
     </record>
@@ -17,9 +20,9 @@
         <field name="model">cd.account.account</field>
         <field name="arch" type="xml">
             <list>
-                <field name="name"/>
-                <field name="code"/>
-                <field name="ledger_id" optional="hide"/>
+                <field name="name" />
+                <field name="code" />
+                <field name="ledger_id" optional="hide" />
             </list>
         </field>
     </record>
@@ -32,9 +35,9 @@
                 <sheet>
                     <group>
                         <field name="name" />
-                        <field name="ledger_id" readonly="id"/>
-                        <field name="code" readonly="id"/>
-                        <field name="allow_reconciles"/>
+                        <field name="ledger_id" readonly="id" />
+                        <field name="code" readonly="id" />
+                        <field name="allow_reconciles" />
                     </group>
                 </sheet>
             </form>
@@ -48,7 +51,17 @@
         <field name="context">{'search_default_current_ledger': 1}</field>
     </record>
 
-    <menuitem id="menu_account_general_ledger" name="General Ledger" parent="menu_account_root" sequence="80"/>
-    <menuitem id="menu_account_account" name="Accounts" parent="menu_account_general_ledger"
-              action="action_account_account" sequence="10"/>
+    <menuitem
+    id="menu_account_general_ledger"
+    name="General Ledger"
+    parent="menu_account_root"
+    sequence="80"
+  />
+    <menuitem
+    id="menu_account_account"
+    name="Accounts"
+    parent="menu_account_general_ledger"
+    action="action_account_account"
+    sequence="10"
+  />
 </odoo>

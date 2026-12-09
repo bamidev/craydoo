@@ -4,7 +4,7 @@
         <field name="model">cd.account.ledger</field>
         <field name="arch" type="xml">
             <list editable="bottom" open_form_view="1">
-                <field name="name"/>
+                <field name="name" />
             </list>
         </field>
     </record>
@@ -15,13 +15,17 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="%(craydoo_account.action_account_chart_wizard)d" type="action"
-                            string="Apply Chart of Accounts" class="btn-primary"
-                            context="{'default_ledger_id': id}"/>
+                    <button
+            name="%(craydoo_account.action_account_chart_wizard)d"
+            type="action"
+            string="Apply Chart of Accounts"
+            class="btn-primary"
+            context="{'default_ledger_id': id}"
+          />
                 </header>
                 <sheet>
                     <group>
-                        <field name="name"/>
+                        <field name="name" />
                     </group>
                 </sheet>
             </form>
@@ -34,6 +38,11 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_account_ledger" name="Ledgers" parent="menu_account_config"
-              action="action_account_ledger" sequence="30"/>
+    <menuitem
+    id="menu_account_ledger"
+    name="Ledgers"
+    parent="menu_account_config"
+    action="action_account_ledger"
+    sequence="30"
+  />
 </odoo>

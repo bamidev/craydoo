@@ -4,12 +4,12 @@
         <field name="model">cd.stock.transfer</field>
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false">
-                <field name="name"/>
-                <field name="date"/>
-                <field name="product_id"/>
-                <field name="quantity"/>
-                <field name="location_src_id"/>
-                <field name="location_dest_id"/>
+                <field name="name" />
+                <field name="date" />
+                <field name="product_id" />
+                <field name="quantity" />
+                <field name="location_src_id" />
+                <field name="location_dest_id" />
             </list>
         </field>
     </record>
@@ -28,11 +28,11 @@
                 <sheet>
                     <field name="transfer_ids">
                         <list>
-                            <field name="name"/>
-                            <field name="product_id"/>
-                            <field name="quantity"/>
-                            <field name="location_src_id"/>
-                            <field name="location_dest_id"/>
+                            <field name="name" />
+                            <field name="product_id" />
+                            <field name="quantity" />
+                            <field name="location_src_id" />
+                            <field name="location_dest_id" />
                         </list>
                     </field>
                 </sheet>
@@ -40,6 +40,11 @@
         </field>
     </record>
 
-    <menuitem id="menu_stock_transfer" name="Transfers" parent="menu_stock_root"
-              action="action_stock_transfer" sequence="20"/>
+    <menuitem
+    id="menu_stock_transfer"
+    name="Transfers"
+    parent="menu_stock_root"
+    action="action_stock_transfer"
+    sequence="20"
+  />
 </odoo>

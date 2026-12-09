@@ -4,7 +4,7 @@
         <field name="model">cd.stock.picking.type</field>
         <field name="arch" type="xml">
             <list>
-                <field name="name"/>
+                <field name="name" />
             </list>
         </field>
     </record>
@@ -16,7 +16,7 @@
             <form>
                 <sheet>
                     <group>
-                        <field name="name"/>
+                        <field name="name" />
                     </group>
                 </sheet>
             </form>
@@ -29,6 +29,11 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_stock_picking_type" name="Picking Types" parent="menu_stock_config"
-              action="action_stock_picking_type" sequence="30"/>
+    <menuitem
+    id="menu_stock_picking_type"
+    name="Picking Types"
+    parent="menu_stock_config"
+    action="action_stock_picking_type"
+    sequence="30"
+  />
 </odoo>

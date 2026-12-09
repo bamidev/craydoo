@@ -4,10 +4,10 @@
         <field name="model">cd.account.tax</field>
         <field name="arch" type="xml">
             <list>
-                <field name="name"/>
-                <field name="amount_type"/>
-                <field name="amount"/>
-                <field name="type_tax_use"/>
+                <field name="name" />
+                <field name="amount_type" />
+                <field name="amount" />
+                <field name="type_tax_use" />
             </list>
         </field>
     </record>
@@ -19,29 +19,35 @@
             <form>
                 <sheet>
                     <group>
-                        <field name="name"/>
-                        <field name="amount_type"/>
-                        <field name="amount"/>
-                        <field name="type_tax_use"/>
-                        <field name="price_include"/>
-                        <field name="active"/>
+                        <field name="name" />
+                        <field name="amount_type" />
+                        <field name="amount" />
+                        <field name="type_tax_use" />
+                        <field name="price_include" />
+                        <field name="active" />
                     </group>
                     <notebook>
                         <page string="Invoice Allocation">
                             <field name="invoice_line_ids">
                                 <list editable="bottom">
-                                    <field name="account_id"/>
-                                    <field name="tag_ids" widget="many2many_tags"/>
-                                    <field name="percentage"/>
+                                    <field name="account_id" />
+                                    <field
+                    name="tag_ids"
+                    widget="many2many_tags"
+                  />
+                                    <field name="percentage" />
                                 </list>
                             </field>
                         </page>
                         <page string="Refund Allocation">
                             <field name="refund_line_ids">
                                 <list editable="bottom">
-                                    <field name="account_id"/>
-                                    <field name="tag_ids" widget="many2many_tags"/>
-                                    <field name="percentage"/>
+                                    <field name="account_id" />
+                                    <field
+                    name="tag_ids"
+                    widget="many2many_tags"
+                  />
+                                    <field name="percentage" />
                                 </list>
                             </field>
                         </page>
@@ -57,6 +63,11 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_account_tax" name="Taxes" parent="menu_account_config"
-              action="action_account_tax" sequence="10"/>
+    <menuitem
+    id="menu_account_tax"
+    name="Taxes"
+    parent="menu_account_config"
+    action="action_account_tax"
+    sequence="10"
+  />
 </odoo>

@@ -4,9 +4,9 @@
         <field name="model">cd.stock.picking.order</field>
         <field name="arch" type="xml">
             <list>
-                <field name="name"/>
-                <field name="picking_type_id"/>
-                <field name="state"/>
+                <field name="name" />
+                <field name="picking_type_id" />
+                <field name="state" />
             </list>
         </field>
     </record>
@@ -17,23 +17,31 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_validate" type="object" string="Validate"
-                            invisible="state == 'done'" class="btn-primary"/>
+                    <button
+            name="action_validate"
+            type="object"
+            string="Validate"
+            invisible="state == 'done'"
+            class="btn-primary"
+          />
                 </header>
                 <sheet>
-                    <h1><field name="name" readonly="1"/></h1>
+                    <h1><field name="name" readonly="1" /></h1>
                     <group>
-                        <field name="state" invisible="1"/>
-                        <field name="picking_type_id" readonly="state == 'done'"/>
+                        <field name="state" invisible="1" />
+                        <field
+              name="picking_type_id"
+              readonly="state == 'done'"
+            />
                     </group>
                     <field name="order_line_ids" readonly="state == 'done'">
                         <list editable="bottom">
-                            <field name="product_id"/>
-                            <field name="quantity"/>
-                            <field name="location_src_id"/>
-                            <field name="location_dest_id"/>
-                            <field name="lot_id" optional="hide"/>
-                            <field name="serial_id" optional="hide"/>
+                            <field name="product_id" />
+                            <field name="quantity" />
+                            <field name="location_src_id" />
+                            <field name="location_dest_id" />
+                            <field name="lot_id" optional="hide" />
+                            <field name="serial_id" optional="hide" />
                         </list>
                     </field>
                 </sheet>
@@ -47,17 +55,22 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_stock_picking_order" name="Picking Orders" parent="menu_stock_root"
-              action="action_stock_picking_order" sequence="10"/>
+    <menuitem
+    id="menu_stock_picking_order"
+    name="Picking Orders"
+    parent="menu_stock_root"
+    action="action_stock_picking_order"
+    sequence="10"
+  />
 
     <record id="view_stock_picking_order_draft_list" model="ir.ui.view">
         <field name="name">cd.stock.picking.order.draft.list</field>
         <field name="model">cd.stock.picking.order.draft</field>
         <field name="arch" type="xml">
             <list>
-                <field name="name"/>
-                <field name="picking_type_id"/>
-                <field name="state"/>
+                <field name="name" />
+                <field name="picking_type_id" />
+                <field name="state" />
             </list>
         </field>
     </record>
@@ -68,25 +81,39 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_validate" type="object" string="Validate"
-                            invisible="state == 'done'" class="btn-primary"/>
+                    <button
+            name="action_validate"
+            type="object"
+            string="Validate"
+            invisible="state == 'done'"
+            class="btn-primary"
+          />
                 </header>
                 <sheet>
-                    <h1><field name="name" readonly="1"/></h1>
+                    <h1><field name="name" readonly="1" /></h1>
                     <group>
-                        <field name="state" invisible="1"/>
-                        <field name="picking_type_id" readonly="state == 'done'"/>
-                        <field name="default_location_src_id" readonly="state == 'done'"/>
-                        <field name="default_location_dest_id" readonly="state == 'done'"/>
+                        <field name="state" invisible="1" />
+                        <field
+              name="picking_type_id"
+              readonly="state == 'done'"
+            />
+                        <field
+              name="default_location_src_id"
+              readonly="state == 'done'"
+            />
+                        <field
+              name="default_location_dest_id"
+              readonly="state == 'done'"
+            />
                     </group>
                     <field name="order_line_ids" readonly="state == 'done'">
                         <list editable="bottom">
-                            <field name="product_id"/>
-                            <field name="quantity"/>
-                            <field name="location_src_id"/>
-                            <field name="location_dest_id"/>
-                            <field name="lot_id" optional="hide"/>
-                            <field name="serial_id" optional="hide"/>
+                            <field name="product_id" />
+                            <field name="quantity" />
+                            <field name="location_src_id" />
+                            <field name="location_dest_id" />
+                            <field name="lot_id" optional="hide" />
+                            <field name="serial_id" optional="hide" />
                         </list>
                     </field>
                 </sheet>
@@ -100,6 +127,11 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_stock_picking_order_draft" name="Draft Picking Orders" parent="menu_stock_root"
-              action="action_stock_picking_order_draft" sequence="11"/>
+    <menuitem
+    id="menu_stock_picking_order_draft"
+    name="Draft Picking Orders"
+    parent="menu_stock_root"
+    action="action_stock_picking_order_draft"
+    sequence="11"
+  />
 </odoo>

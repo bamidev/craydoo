@@ -4,12 +4,12 @@
         <field name="model">cd.account.transfer</field>
         <field name="arch" type="xml">
             <list create="false" delete="false">
-                <field name="name"/>
-                <field name="ledger_id"/>
-                <field name="type"/>
-                <field name="debit_account_id"/>
-                <field name="credit_account_id"/>
-                <field name="residual_amount"/>
+                <field name="name" />
+                <field name="ledger_id" />
+                <field name="type" />
+                <field name="debit_account_id" />
+                <field name="credit_account_id" />
+                <field name="residual_amount" />
             </list>
         </field>
     </record>
@@ -25,13 +25,13 @@
         <field name="model">cd.account.transfer.posted</field>
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false">
-                <field name="name"/>
-                <field name="date"/>
-                <field name="debit_account_id"/>
-                <field name="credit_account_id"/>
-                <field name="amount_currency"/>
-                <field name="currency_id" column_invisible="1"/>
-                <field name="ledger_id" optional="hide"/>
+                <field name="name" />
+                <field name="date" />
+                <field name="debit_account_id" />
+                <field name="credit_account_id" />
+                <field name="amount_currency" />
+                <field name="currency_id" column_invisible="1" />
+                <field name="ledger_id" optional="hide" />
             </list>
         </field>
     </record>
@@ -43,22 +43,22 @@
             <form create="false" edit="false" delete="false">
                 <sheet>
                     <group>
-                        <field name="transfer_id"/>
-                        <field name="date"/>
-                        <field name="ledger_id"/>
-                        <field name="type"/>
-                        <field name="billing_contact_id"/>
+                        <field name="transfer_id" />
+                        <field name="date" />
+                        <field name="ledger_id" />
+                        <field name="type" />
+                        <field name="billing_contact_id" />
                     </group>
                     <group name="accounts" string="Accounts">
-                        <field name="debit_account_id"/>
-                        <field name="credit_account_id"/>
+                        <field name="debit_account_id" />
+                        <field name="credit_account_id" />
                     </group>
                     <group string="Amount">
-                        <field name="amount_currency"/>
-                        <field name="currency_id" invisible="1"/>
+                        <field name="amount_currency" />
+                        <field name="currency_id" invisible="1" />
                     </group>
                 </sheet>
-                <chatter/>
+                <chatter />
             </form>
         </field>
     </record>
@@ -74,15 +74,15 @@
         <field name="model">cd.account.transfer.pending</field>
         <field name="arch" type="xml">
             <list create="false" delete="false">
-                <field name="name"/>
-                <field name="date"/>
-                <field name="debit_account_id"/>
-                <field name="credit_account_id"/>
-                <field name="amount"/>
-                <field name="currency_id"/>
-                <field name="amount_currency"/>
-                <field name="posted_id"/>
-                <field name="ledger_id" optional="hide"/>
+                <field name="name" />
+                <field name="date" />
+                <field name="debit_account_id" />
+                <field name="credit_account_id" />
+                <field name="amount" />
+                <field name="currency_id" />
+                <field name="amount_currency" />
+                <field name="posted_id" />
+                <field name="ledger_id" optional="hide" />
             </list>
         </field>
     </record>
@@ -94,19 +94,19 @@
             <form create="false" delete="false">
                 <sheet>
                     <group>
-                        <field name="transfer_id"/>
-                        <field name="date"/>
-                        <field name="ledger_id"/>
-                        <field name="type"/>
-                        <field name="billing_contact_id"/>
+                        <field name="transfer_id" />
+                        <field name="date" />
+                        <field name="ledger_id" />
+                        <field name="type" />
+                        <field name="billing_contact_id" />
                     </group>
                     <group name="accounts" string="Accounts">
-                        <field name="debit_account_id"/>
-                        <field name="credit_account_id"/>
+                        <field name="debit_account_id" />
+                        <field name="credit_account_id" />
                     </group>
                     <group string="Amount">
-                        <field name="amount_currency"/>
-                        <field name="currency_id" invisible="1"/>
+                        <field name="amount_currency" />
+                        <field name="currency_id" invisible="1" />
                     </group>
                 </sheet>
             </form>
@@ -119,10 +119,25 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_account_transfer" name="Transfers" parent="menu_account_general_ledger"
-              action="action_account_transfer" sequence="20"/>
-    <menuitem id="menu_account_transfer_pending" name="Pending" parent="menu_account_transfer"
-              action="action_account_transfer_pending" sequence="10"/>
-    <menuitem id="menu_account_transfer_posted" name="Posted" parent="menu_account_transfer"
-              action="action_account_transfer_posted" sequence="20"/>
+    <menuitem
+    id="menu_account_transfer"
+    name="Transfers"
+    parent="menu_account_general_ledger"
+    action="action_account_transfer"
+    sequence="20"
+  />
+    <menuitem
+    id="menu_account_transfer_pending"
+    name="Pending"
+    parent="menu_account_transfer"
+    action="action_account_transfer_pending"
+    sequence="10"
+  />
+    <menuitem
+    id="menu_account_transfer_posted"
+    name="Posted"
+    parent="menu_account_transfer"
+    action="action_account_transfer_posted"
+    sequence="20"
+  />
 </odoo>

@@ -5,40 +5,52 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_post" type="object" string="Post"/>
+                    <button name="action_post" type="object" string="Post" />
                 </header>
                 <sheet>
                     <group>
-                        <field name="billing_contact_id"/>
-                        <field name="language_id"/>
-                        <field name="due_date"/>
-                        <field name="currency_id"/>
+                        <field name="billing_contact_id" />
+                        <field name="language_id" />
+                        <field name="due_date" />
+                        <field name="currency_id" />
                     </group>
                     <notebook>
                         <page string="Invoice Lines">
                             <field name="invoice_line_ids">
                                 <list editable="bottom">
-                                    <field name="currency_id" column_invisible="1"/>
-                                    <field name="name"/>
-                                    <field name="quantity"/>
-                                    <field name="amount_unit_currency"/>
-                                    <field name="tax_ids" widget="many2many_tags"/>
-                                    <field name="amount_revenue_currency" readonly="1"/>
-                                    <field name="amount_total_currency" readonly="1"/>
+                                    <field
+                    name="currency_id"
+                    column_invisible="1"
+                  />
+                                    <field name="name" />
+                                    <field name="quantity" />
+                                    <field name="amount_unit_currency" />
+                                    <field
+                    name="tax_ids"
+                    widget="many2many_tags"
+                  />
+                                    <field
+                    name="amount_revenue_currency"
+                    readonly="1"
+                  />
+                                    <field
+                    name="amount_total_currency"
+                    readonly="1"
+                  />
                                 </list>
                             </field>
                         </page>
                         <page string="Accounting">
                             <group>
-                                <field name="debit_account_id"/>
-                                <field name="credit_account_id"/>
+                                <field name="debit_account_id" />
+                                <field name="credit_account_id" />
                             </group>
                         </page>
                     </notebook>
                     <group class="oe_subtotal_footer">
-                        <field name="amount_untaxed_currency"/>
-                        <field name="amount_tax_currency"/>
-                        <field name="amount_total_currency"/>
+                        <field name="amount_untaxed_currency" />
+                        <field name="amount_tax_currency" />
+                        <field name="amount_total_currency" />
                     </group>
                 </sheet>
             </form>
@@ -49,7 +61,7 @@
         <field name="name">New Invoice Draft</field>
         <field name="res_model">cd.account.invoice.draft</field>
         <field name="view_mode">form</field>
-        <field name="view_id" ref="view_account_invoice_draft_form"/>
+        <field name="view_id" ref="view_account_invoice_draft_form" />
     </record>
 
     <record id="view_account_invoice_list" model="ir.ui.view">
@@ -58,14 +70,19 @@
         <field name="arch" type="xml">
             <list create="false">
                 <header>
-                    <button type="action" name="%(craydoo_account.action_account_invoice_draft_new)d"
-                            string="New" class="btn-primary" display="always"/>
+                    <button
+            type="action"
+            name="%(craydoo_account.action_account_invoice_draft_new)d"
+            string="New"
+            class="btn-primary"
+            display="always"
+          />
                 </header>
-                <field name="currency_id" column_invisible="1"/>
-                <field name="name"/>
-                <field name="billing_address_id"/>
-                <field name="date"/>
-                <field name="amount_total_currency"/>
+                <field name="currency_id" column_invisible="1" />
+                <field name="name" />
+                <field name="billing_address_id" />
+                <field name="date" />
+                <field name="amount_total_currency" />
             </list>
         </field>
     </record>
@@ -77,34 +94,40 @@
             <form create="false" edit="false">
                 <sheet>
                     <group>
-                        <field name="billing_address_id"/>
-                        <field name="language_id"/>
-                        <field name="date"/>
-                        <field name="due_date"/>
-                        <field name="currency_id"/>
+                        <field name="billing_address_id" />
+                        <field name="language_id" />
+                        <field name="date" />
+                        <field name="due_date" />
+                        <field name="currency_id" />
                     </group>
                     <notebook>
                         <page string="Invoice Lines">
                             <field name="invoice_line_ids">
                                 <list>
-                                    <field name="currency_id" column_invisible="1"/>
-                                    <field name="name"/>
-                                    <field name="quantity"/>
-                                    <field name="amount_unit_currency"/>
-                                    <field name="tax_ids" widget="many2many_tags"/>
-                                    <field name="amount_revenue_currency"/>
-                                    <field name="amount_total_currency"/>
+                                    <field
+                    name="currency_id"
+                    column_invisible="1"
+                  />
+                                    <field name="name" />
+                                    <field name="quantity" />
+                                    <field name="amount_unit_currency" />
+                                    <field
+                    name="tax_ids"
+                    widget="many2many_tags"
+                  />
+                                    <field name="amount_revenue_currency" />
+                                    <field name="amount_total_currency" />
                                 </list>
                             </field>
                         </page>
                     </notebook>
                     <group class="oe_subtotal_footer">
-                        <field name="amount_untaxed_currency"/>
-                        <field name="amount_tax_currency"/>
-                        <field name="amount_total_currency"/>
+                        <field name="amount_untaxed_currency" />
+                        <field name="amount_tax_currency" />
+                        <field name="amount_total_currency" />
                     </group>
                 </sheet>
-                <chatter/>
+                <chatter />
             </form>
         </field>
     </record>
@@ -121,11 +144,11 @@
         <field name="model">cd.account.invoice.draft</field>
         <field name="arch" type="xml">
             <list>
-                <field name="currency_id" column_invisible="1"/>
-                <field name="name"/>
-                <field name="billing_contact_id"/>
-                <field name="date"/>
-                <field name="amount_total_currency"/>
+                <field name="currency_id" column_invisible="1" />
+                <field name="name" />
+                <field name="billing_contact_id" />
+                <field name="date" />
+                <field name="amount_total_currency" />
             </list>
         </field>
     </record>
@@ -136,11 +159,31 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_account_root" name="Accounting"/>
-    <menuitem id="menu_account_invoice" name="Invoices" parent="menu_account_root" sequence="10"/>
-    <menuitem id="menu_account_invoice_posted" name="Invoices" parent="menu_account_invoice"
-              action="action_account_invoice" sequence="10"/>
-    <menuitem id="menu_account_invoice_draft" name="Drafts" parent="menu_account_invoice"
-              action="action_account_invoice_draft" sequence="20"/>
-    <menuitem id="menu_account_config" name="Configuration" parent="menu_account_root" sequence="90"/>
+    <menuitem id="menu_account_root" name="Accounting" />
+    <menuitem
+    id="menu_account_invoice"
+    name="Invoices"
+    parent="menu_account_root"
+    sequence="10"
+  />
+    <menuitem
+    id="menu_account_invoice_posted"
+    name="Invoices"
+    parent="menu_account_invoice"
+    action="action_account_invoice"
+    sequence="10"
+  />
+    <menuitem
+    id="menu_account_invoice_draft"
+    name="Drafts"
+    parent="menu_account_invoice"
+    action="action_account_invoice_draft"
+    sequence="20"
+  />
+    <menuitem
+    id="menu_account_config"
+    name="Configuration"
+    parent="menu_account_root"
+    sequence="90"
+  />
 </odoo>

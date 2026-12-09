@@ -6,54 +6,54 @@
             <form>
                 <sheet>
                     <group>
-                        <field name="name"/>
+                        <field name="name" />
                     </group>
                     <notebook>
                         <page string="Emails">
                             <field name="email_ids">
                                 <list editable="bottom">
-                                    <field name="address"/>
-                                    <field name="is_primary"/>
+                                    <field name="address" />
+                                    <field name="is_primary" />
                                 </list>
                             </field>
                         </page>
                         <page string="Phones">
                             <field name="phone_ids">
                                 <list editable="bottom">
-                                    <field name="number"/>
-                                    <field name="type"/>
-                                    <field name="is_primary"/>
+                                    <field name="number" />
+                                    <field name="type" />
+                                    <field name="is_primary" />
                                 </list>
                             </field>
                         </page>
                         <page string="Websites">
                             <field name="website_ids">
                                 <list editable="bottom">
-                                    <field name="url"/>
-                                    <field name="type"/>
-                                    <field name="is_primary"/>
+                                    <field name="url" />
+                                    <field name="type" />
+                                    <field name="is_primary" />
                                 </list>
                             </field>
                         </page>
                     </notebook>
                     <group string="Address">
-                        <field name="street"/>
-                        <field name="house"/>
-                        <field name="address_extra"/>
-                        <field name="city"/>
-                        <field name="zip"/>
-                        <field name="state_id"/>
-                        <field name="country_id"/>
+                        <field name="street" />
+                        <field name="house" />
+                        <field name="address_extra" />
+                        <field name="city" />
+                        <field name="zip" />
+                        <field name="state_id" />
+                        <field name="country_id" />
                     </group>
                     <group string="Other">
-                        <field name="tz"/>
-                        <field name="company_id"/>
-                        <field name="active"/>
+                        <field name="tz" />
+                        <field name="company_id" />
+                        <field name="active" />
                     </group>
                 </sheet>
             </form>
         </field>
     </record>
 
-    <menuitem id="menu_contact_root" name="Contacts"/>
+    <menuitem id="menu_contact_root" name="Contacts" />
 </odoo>

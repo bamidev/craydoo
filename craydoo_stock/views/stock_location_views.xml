@@ -4,7 +4,7 @@
         <field name="model">cd.stock.warehouse</field>
         <field name="arch" type="xml">
             <list>
-                <field name="name"/>
+                <field name="name" />
             </list>
         </field>
     </record>
@@ -16,12 +16,12 @@
             <form>
                 <sheet>
                     <group>
-                        <field name="name"/>
+                        <field name="name" />
                     </group>
                     <field name="location_ids">
                         <list>
-                            <field name="name"/>
-                            <field name="usage"/>
+                            <field name="name" />
+                            <field name="usage" />
                         </list>
                     </field>
                 </sheet>
@@ -40,9 +40,9 @@
         <field name="model">cd.stock.location</field>
         <field name="arch" type="xml">
             <list>
-                <field name="name"/>
-                <field name="usage"/>
-                <field name="warehouse_id"/>
+                <field name="name" />
+                <field name="usage" />
+                <field name="warehouse_id" />
             </list>
         </field>
     </record>
@@ -54,9 +54,9 @@
             <form>
                 <sheet>
                     <group>
-                        <field name="name"/>
-                        <field name="usage"/>
-                        <field name="warehouse_id"/>
+                        <field name="name" />
+                        <field name="usage" />
+                        <field name="warehouse_id" />
                     </group>
                 </sheet>
             </form>
@@ -69,10 +69,25 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_stock_root" name="Inventory"/>
-    <menuitem id="menu_stock_config" name="Configuration" parent="menu_stock_root" sequence="90"/>
-    <menuitem id="menu_stock_warehouse" name="Warehouses" parent="menu_stock_config"
-              action="action_stock_warehouse" sequence="10"/>
-    <menuitem id="menu_stock_location" name="Locations" parent="menu_stock_config"
-              action="action_stock_location" sequence="20"/>
+    <menuitem id="menu_stock_root" name="Inventory" />
+    <menuitem
+    id="menu_stock_config"
+    name="Configuration"
+    parent="menu_stock_root"
+    sequence="90"
+  />
+    <menuitem
+    id="menu_stock_warehouse"
+    name="Warehouses"
+    parent="menu_stock_config"
+    action="action_stock_warehouse"
+    sequence="10"
+  />
+    <menuitem
+    id="menu_stock_location"
+    name="Locations"
+    parent="menu_stock_config"
+    action="action_stock_location"
+    sequence="20"
+  />
 </odoo>
