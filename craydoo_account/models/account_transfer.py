@@ -1,6 +1,7 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL
+from odoo.tools.sql import create_index
 
 from ..fields import UInteger
 
@@ -131,6 +132,16 @@ class AccountTransfer(models.Model):
         result = super()._auto_init()
         self.env.cr.execute(_immutable_sql(self._table, TRANSFER_IMMUTABLE_COLUMNS))
         return result
+
+    def init(self):
+        super().init()
+        create_index(
+            self.env.cr,
+            "cd_account_transfer_date_brin_index",
+            self._table,
+            ["date"],
+            method="brin",
+        )
 
     @api.model_create_multi
     def create(self, vals_list):

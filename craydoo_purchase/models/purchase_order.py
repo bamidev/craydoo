@@ -1,5 +1,6 @@
 from odoo import _, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.sql import create_index
 
 
 class PurchaseOrder(models.Model):
@@ -59,6 +60,16 @@ class PurchaseOrder(models.Model):
         "cd.account.account",
         default=lambda self: self.env.company.default_payable_account_id,
     )
+
+    def init(self):
+        super().init()
+        create_index(
+            self.env.cr,
+            "cd_purchase_order_date_brin_index",
+            self._table,
+            ["date"],
+            method="brin",
+        )
 
     def _tax_breakdown(self):
         """`{tax: amount}` for every tax used on this order's lines,

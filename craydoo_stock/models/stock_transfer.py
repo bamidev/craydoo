@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.sql import create_index
 
 
 class StockTransfer(models.Model):
@@ -33,6 +34,16 @@ class StockTransfer(models.Model):
     )
     serial_id = fields.Many2one("cd.stock.serial", readonly=True, ondelete="restrict")
     lot_id = fields.Many2one("cd.stock.lot", readonly=True, ondelete="restrict")
+
+    def init(self):
+        super().init()
+        create_index(
+            self.env.cr,
+            "cd_stock_transfer_date_brin_index",
+            self._table,
+            ["date"],
+            method="brin",
+        )
 
     def _bump_quantity(self, location_id, delta):
         """`sudo()` - regular users can only read `cd.stock.quantity`,

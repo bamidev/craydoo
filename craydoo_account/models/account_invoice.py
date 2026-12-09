@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.sql import create_index
 
 from ..fields import PartitionedMany2one, UInteger
 from ..partition import PARTITIONED_TABLES, ensure_year_partitions
@@ -60,6 +61,16 @@ class AccountInvoice(models.Model):
     amount_total_currency = fields.Monetary(
         compute="_compute_amount_currency", currency_field="currency_id"
     )
+
+    def init(self):
+        super().init()
+        create_index(
+            self.env.cr,
+            "cd_account_invoice_date_brin_index",
+            self._table,
+            ["date"],
+            method="brin",
+        )
 
     @api.depends("amount_untaxed", "amount_tax", "amount_total", "currency_id")
     def _compute_amount_currency(self):
@@ -145,6 +156,16 @@ class AccountInvoiceLine(models.Model):
     currency_id = fields.Many2one(related="invoice_id.currency_id")
 
     locked = fields.Boolean(related="invoice_id.locked", store=True)
+
+    def init(self):
+        super().init()
+        create_index(
+            self.env.cr,
+            "cd_account_invoice_line_date_brin_index",
+            self._table,
+            ["date"],
+            method="brin",
+        )
 
     amount_revenue = UInteger(compute="_compute_amounts")
     amount_tax = UInteger(compute="_compute_amounts")
