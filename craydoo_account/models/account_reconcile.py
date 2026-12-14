@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 from ..fields import UInteger
@@ -29,21 +29,21 @@ class AccountReconcilePart(models.Model):
         for rec in self:
             if not rec.account_id.allow_reconciles:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "%(account)s doesn't allow reconciliation.",
                         account=rec.account_id.name,
                     )
                 )
             if rec.debit_transfer_id.debit_account_id != rec.account_id:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "The debit transfer must debit %(account)s.",
                         account=rec.account_id.name,
                     )
                 )
             if rec.credit_transfer_id.credit_account_id != rec.account_id:
                 raise ValidationError(
-                    _(
+                    self.env._(
                         "The credit transfer must credit %(account)s.",
                         account=rec.account_id.name,
                     )

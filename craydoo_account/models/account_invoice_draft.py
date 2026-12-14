@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 INVOICE_FIELD_NAMES = [
@@ -80,7 +80,7 @@ class AccountInvoiceDraft(models.Model):
             allocations = tax.invoice_line_ids
             if not allocations:
                 raise UserError(
-                    _(
+                    self.env._(
                         "%(tax)s has no configured account allocation - set up where "
                         "its amount should post before invoicing with it.",
                         tax=tax.name,
@@ -92,7 +92,7 @@ class AccountInvoiceDraft(models.Model):
             for i, allocation in enumerate(allocations):
                 if not allocation.account_id:
                     raise UserError(
-                        _(
+                        self.env._(
                             "One of %(tax)s's allocations has no destination account.",
                             tax=tax.name,
                         )
@@ -125,7 +125,9 @@ class AccountInvoiceDraft(models.Model):
             account = line.get_default_account_id() or fallback_account
             if not account:
                 raise UserError(
-                    _("%(line)s has no account configured to post to.", line=line.name)
+                    self.env._(
+                        "%(line)s has no account configured to post to.", line=line.name
+                    )
                 )
             if i == len(lines) - 1:
                 portion = revenue_amount - allocated
@@ -138,13 +140,13 @@ class AccountInvoiceDraft(models.Model):
     def action_post(self):
         for draft in self:
             if draft.invoice_id.locked:
-                raise UserError(_("This invoice is already posted."))
+                raise UserError(self.env._("This invoice is already posted."))
 
             debit_account = draft.debit_account_id
             credit_account = draft.credit_account_id
             if not debit_account or not credit_account:
                 raise UserError(
-                    _(
+                    self.env._(
                         "No debit/credit account configured for this invoice, its "
                         "company, or the Accounting settings."
                     )
@@ -168,7 +170,7 @@ class AccountInvoiceDraft(models.Model):
             for account, _amount in legs:
                 if account.ledger_id != ledger:
                     raise UserError(
-                        _(
+                        self.env._(
                             "%(account)s doesn't belong to the same ledger as %(debit_account)s.",
                             account=account.name,
                             debit_account=debit_account.name,

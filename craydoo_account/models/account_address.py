@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL
 
@@ -52,4 +52,4 @@ class AccountAddress(models.Model):
         return result
 
     def write(self, vals):
-        raise UserError(_("Invoice addresses cannot be changed."))
+        raise UserError(self.env._("Invoice addresses cannot be changed."))

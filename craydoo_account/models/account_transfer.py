@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL
 from odoo.tools.sql import create_index
@@ -207,10 +207,10 @@ class AccountTransfer(models.Model):
             )
 
     def unlink(self):
-        raise UserError(_("Accounting history cannot be deleted."))
+        raise UserError(self.env._("Accounting history cannot be deleted."))
 
     def write(self, vals):
-        raise UserError(_("Accounting history cannot be changed."))
+        raise UserError(self.env._("Accounting history cannot be changed."))
 
 
 class AccountTransferMixin(models.AbstractModel):
@@ -278,10 +278,10 @@ class AccountTransferPosted(models.Model):
         return posted
 
     def unlink(self):
-        raise UserError(_("Accounting history cannot be deleted."))
+        raise UserError(self.env._("Accounting history cannot be deleted."))
 
     def write(self, vals):
-        raise UserError(_("Accounting history cannot be changed."))
+        raise UserError(self.env._("Accounting history cannot be changed."))
 
 
 class AccountTransferPending(models.Model):

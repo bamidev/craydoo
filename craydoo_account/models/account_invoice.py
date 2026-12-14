@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.sql import create_index
 
@@ -91,7 +91,7 @@ class AccountInvoice(models.Model):
         if vals.get("active") is False:
             locked_invoices = self.filtered("locked")
             if locked_invoices:
-                raise UserError(_("Only unlocked invoices can be archived."))
+                raise UserError(self.env._("Only unlocked invoices can be archived."))
         return super().write(vals)
 
     def _tax_breakdown(self):

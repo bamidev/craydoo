@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.sql import create_index
 
@@ -77,21 +77,23 @@ class StockTransfer(models.Model):
         if template.track_by_serial:
             if not vals.get("serial_id"):
                 raise UserError(
-                    _(
+                    self.env._(
                         "%(product)s is tracked by serial number - set one.",
                         product=product.name,
                     )
                 )
             if vals.get("quantity") != 1:
                 raise UserError(
-                    _(
+                    self.env._(
                         "%(product)s is tracked by serial number - quantity must be 1.",
                         product=product.name,
                     )
                 )
         if template.track_by_lot and not vals.get("lot_id"):
             raise UserError(
-                _("%(product)s is tracked by lot - set one.", product=product.name)
+                self.env._(
+                    "%(product)s is tracked by lot - set one.", product=product.name
+                )
             )
 
     @api.model_create_multi
@@ -105,10 +107,10 @@ class StockTransfer(models.Model):
         return transfers
 
     def unlink(self):
-        raise UserError(_("Stock history cannot be deleted."))
+        raise UserError(self.env._("Stock history cannot be deleted."))
 
     def write(self, vals):
-        raise UserError(_("Stock history cannot be changed."))
+        raise UserError(self.env._("Stock history cannot be changed."))
 
 
 class StockTransferPlan(models.Model):

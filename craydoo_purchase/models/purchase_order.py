@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.tools.sql import create_index
 
@@ -100,7 +100,7 @@ class PurchaseOrder(models.Model):
             allocations = tax.invoice_line_ids
             if not allocations:
                 raise UserError(
-                    _(
+                    self.env._(
                         "%(tax)s has no configured account allocation - set up where "
                         "its amount should post before confirming a purchase order with it.",
                         tax=tax.name,
@@ -112,7 +112,7 @@ class PurchaseOrder(models.Model):
             for i, allocation in enumerate(allocations):
                 if not allocation.account_id:
                     raise UserError(
-                        _(
+                        self.env._(
                             "One of %(tax)s's allocations has no destination account.",
                             tax=tax.name,
                         )
@@ -142,7 +142,9 @@ class PurchaseOrder(models.Model):
             account = line.get_default_account_id() or fallback_account
             if not account:
                 raise UserError(
-                    _("%(line)s has no account configured to post to.", line=line.name)
+                    self.env._(
+                        "%(line)s has no account configured to post to.", line=line.name
+                    )
                 )
             if i == len(lines) - 1:
                 portion = expense_amount - allocated
@@ -155,15 +157,15 @@ class PurchaseOrder(models.Model):
     def action_confirm(self):
         for order in self:
             if order.state == "done":
-                raise UserError(_("This purchase order is already confirmed."))
+                raise UserError(self.env._("This purchase order is already confirmed."))
             if not order.line_ids:
-                raise UserError(_("This purchase order has no lines."))
+                raise UserError(self.env._("This purchase order has no lines."))
 
             expense_account = order.expense_account_id
             payable_account = order.payable_account_id
             if not expense_account or not payable_account:
                 raise UserError(
-                    _(
+                    self.env._(
                         "No expense/payable account configured for this purchase order, its "
                         "company, or the Accounting settings."
                     )
@@ -186,7 +188,7 @@ class PurchaseOrder(models.Model):
             for account, _amount in legs:
                 if account.ledger_id != ledger:
                     raise UserError(
-                        _(
+                        self.env._(
                             "%(account)s doesn't belong to the same ledger as %(payable_account)s.",
                             account=account.name,
                             payable_account=payable_account.name,

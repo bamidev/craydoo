@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.tools import SQL
 
 
@@ -57,7 +57,7 @@ class StockQuantity(models.Model):
             recomputed = self.env.cr.fetchone()[0]
             if recomputed != quantity.quantity:
                 quantity.product_id.message_post(
-                    body=_(
+                    body=self.env._(
                         "Stock quantity at %(location)s corrected from %(old)s to %(new)s.",
                         location=quantity.location_id.name,
                         old=quantity.quantity,

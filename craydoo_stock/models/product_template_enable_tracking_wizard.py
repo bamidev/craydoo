@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class ProductTemplateEnableTrackingWizard(models.TransientModel):
@@ -18,7 +18,7 @@ class ProductTemplateEnableTrackingWizard(models.TransientModel):
     @api.depends("template_id")
     def _compute_message(self):
         for wizard in self:
-            wizard.message = _(
+            wizard.message = self.env._(
                 "%(product)s already has stock transfers, so this tracking setting can't "
                 "be enabled on it directly. Create a copy of the product to enable it there "
                 "instead?",

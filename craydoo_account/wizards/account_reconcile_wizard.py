@@ -1,4 +1,4 @@
-from odoo import Command, _, fields, models
+from odoo import Command, fields, models
 from odoo.exceptions import UserError
 
 
@@ -32,10 +32,12 @@ class AccountReconcileWizard(models.TransientModel):
         self.ensure_one()
         debit, credit = self.debit_transfer_id, self.credit_transfer_id
         if self.amount <= 0:
-            raise UserError(_("The amount to reconcile must be positive."))
+            raise UserError(self.env._("The amount to reconcile must be positive."))
         if self.amount > debit.residual_amount or self.amount > credit.residual_amount:
             raise UserError(
-                _("Can't reconcile more than either transfer's residual amount.")
+                self.env._(
+                    "Can't reconcile more than either transfer's residual amount."
+                )
             )
 
         self.env["cd.account.reconcile.part"].create(

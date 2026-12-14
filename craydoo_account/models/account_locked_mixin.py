@@ -1,4 +1,4 @@
-from odoo import _, models
+from odoo import models
 from odoo.exceptions import UserError
 
 
@@ -18,7 +18,7 @@ class AccountLockedMixin(models.AbstractModel):
         locked = self.filtered("locked")
         if locked:
             raise UserError(
-                _(
+                self.env._(
                     "The following records are locked and cannot be changed: %s",
                     ", ".join(locked.mapped("display_name")),
                 )

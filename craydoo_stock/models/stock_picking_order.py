@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 
 ORDER_STATES = [
@@ -33,9 +33,9 @@ class StockPickingOrder(models.Model):
     def action_validate(self):
         for order in self:
             if order.state == "done":
-                raise UserError(_("This picking order is already validated."))
+                raise UserError(self.env._("This picking order is already validated."))
             if not order.order_line_ids:
-                raise UserError(_("Add at least one line before validating."))
+                raise UserError(self.env._("Add at least one line before validating."))
 
             for line in order.order_line_ids:
                 self.env["cd.stock.transfer"].create(

@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools.mail import email_normalize
 
@@ -20,5 +20,5 @@ class ContactEmail(models.Model):
         for email in self:
             if email.address and not email_normalize(email.address):
                 raise ValidationError(
-                    _("%s is not a valid email address.", email.address)
+                    self.env._("%s is not a valid email address.", email.address)
                 )

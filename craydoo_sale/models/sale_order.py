@@ -1,4 +1,4 @@
-from odoo import Command, _, api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.sql import create_index
 
@@ -93,15 +93,15 @@ class SaleOrderDraft(models.Model):
     def action_confirm(self):
         for draft in self:
             if draft.state == "done":
-                raise UserError(_("This sale order is already confirmed."))
+                raise UserError(self.env._("This sale order is already confirmed."))
             if not draft.line_ids:
-                raise UserError(_("This sale order has no lines."))
+                raise UserError(self.env._("This sale order has no lines."))
 
             income_account = draft.income_account_id
             receivable_account = draft.receivable_account_id
             if not income_account or not receivable_account:
                 raise UserError(
-                    _(
+                    self.env._(
                         "No income/receivable account configured for this sale order, its "
                         "company, or the Sales settings."
                     )

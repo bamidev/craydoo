@@ -1,4 +1,4 @@
-from odoo import _, fields, models
+from odoo import fields, models
 from odoo.exceptions import UserError
 
 
@@ -31,13 +31,15 @@ class AccountChartWizard(models.TransientModel):
         self.ensure_one()
         entries = self.chart_id.account_ids
         if not entries:
-            raise UserError(_("This chart of accounts has no accounts to create."))
+            raise UserError(
+                self.env._("This chart of accounts has no accounts to create.")
+            )
         if not self.env.context.get("force_apply") and self.env[
             "cd.account.account"
         ].search_count([("ledger_id", "=", self.ledger_id.id)]):
             return {
                 "type": "ir.actions.act_window",
-                "name": _("Confirm"),
+                "name": self.env._("Confirm"),
                 "res_model": self._name,
                 "res_id": self.id,
                 "view_mode": "form",
@@ -92,7 +94,7 @@ class AccountChartWizard(models.TransientModel):
 
         return {
             "type": "ir.actions.act_window",
-            "name": _("Accounts"),
+            "name": self.env._("Accounts"),
             "res_model": "cd.account.account",
             "view_mode": "list,form",
             "domain": [("id", "in", list(account_by_entry_id.values()))],

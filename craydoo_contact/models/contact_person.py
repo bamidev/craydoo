@@ -1,4 +1,4 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
@@ -38,4 +38,4 @@ class ContactPerson(models.Model):
     def _check_first_or_last_name(self):
         for person in self:
             if not (person.first_name or person.name):
-                raise ValidationError(_("Set at least a first or last name."))
+                raise ValidationError(self.env._("Set at least a first or last name."))
