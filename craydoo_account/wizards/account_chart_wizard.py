@@ -28,6 +28,10 @@ class AccountChartWizard(models.TransientModel):
     )
 
     def action_apply(self):
+        """Apply `chart_id` onto `ledger_id`.
+
+        TODO: improve this docstring.
+        """
         self.ensure_one()
         entries = self.chart_id.account_ids
         if not entries:

@@ -1,3 +1,8 @@
+"""Install-time hooks for this module.
+
+TODO: improve this docstring.
+"""
+
 from .partition import (
     PARTITIONED_TABLES,
     create_partitioned_table,

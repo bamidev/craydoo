@@ -1,3 +1,8 @@
+"""Stock quantity tracking.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 from odoo.tools import SQL
 

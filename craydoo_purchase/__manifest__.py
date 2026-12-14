@@ -1,3 +1,8 @@
+"""Purchase order management.
+
+TODO: improve this docstring.
+"""
+
 {
     "name": "Craydoo Purchase",
     "version": "20.0.1.0.0",

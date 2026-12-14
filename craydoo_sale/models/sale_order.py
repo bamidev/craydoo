@@ -1,3 +1,8 @@
+"""Sale orders.
+
+TODO: improve this docstring.
+"""
+
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.sql import create_index
@@ -91,6 +96,10 @@ class SaleOrderDraft(models.Model):
             draft.active = draft.state not in ("done", "cancelled")
 
     def action_confirm(self):
+        """Confirm every draft in `self`, posting its invoice.
+
+        TODO: improve this docstring.
+        """
         for draft in self:
             if draft.state == "done":
                 raise UserError(self.env._("This sale order is already confirmed."))
@@ -137,6 +146,11 @@ class SaleOrderDraft(models.Model):
 
 
 class SaleOrderLine(models.Model):
+    """A sale order line.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.sale.order.line"
     _description = "Sale Order Line"
     _inherit = ["cd.account.order.line.amount.mixin"]

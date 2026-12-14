@@ -1,7 +1,17 @@
+"""Stock picking types.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 
 
 class StockPickingType(models.Model):
+    """A picking type.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.stock.picking.type"
     _description = "Picking Type"
 

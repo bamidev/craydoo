@@ -1,3 +1,8 @@
+"""Shared contact fields mixin.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 
 INFO_FIELD_NAMES = [

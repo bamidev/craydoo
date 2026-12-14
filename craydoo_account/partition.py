@@ -1,3 +1,8 @@
+"""Table partitioning helpers for partitioned accounting tables.
+
+TODO: improve this docstring.
+"""
+
 from datetime import date
 
 from odoo.tools import SQL, sql as odoo_sql
