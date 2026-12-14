@@ -35,6 +35,7 @@ class StockQuantity(models.Model):
         variant, since a mismatch here means something went wrong
         elsewhere.
         """
+        # pylint: disable-next=protected-access
         transfer_table = self.env["cd.stock.transfer"]._table
         for quantity in self:
             self.env.cr.execute(
