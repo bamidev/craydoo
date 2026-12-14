@@ -5,6 +5,16 @@ TODO: improve this docstring.
 
 from odoo import fields, models
 
+ADDRESS_FIELD_NAMES = [
+    "street",
+    "house",
+    "address_extra",
+    "city",
+    "zip",
+    "state_id",
+    "country_id",
+]
+
 
 class ContactAddressMixin(models.AbstractModel):
     """Shared postal-address fields - used by `cd.contact.info`, and by

@@ -5,21 +5,17 @@ TODO: improve this docstring.
 
 from odoo import api, fields, models
 
+from .contact_address_mixin import ADDRESS_FIELD_NAMES
+
 INFO_FIELD_NAMES = [
     "name",
     "email_ids",
     "phone_ids",
     "website_ids",
     "language_ids",
-    "street",
-    "house",
-    "address_extra",
-    "city",
-    "zip",
-    "state_id",
-    "country_id",
     "tz",
     "company_id",
+    *ADDRESS_FIELD_NAMES,
 ]
 
 

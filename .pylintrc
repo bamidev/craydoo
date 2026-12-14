@@ -8,4 +8,6 @@ disable=abstract-method,
         protected-access,
         no-member,
         attribute-defined-outside-init,
-        assignment-from-no-return	# Conflicts with pylint_odoo's own missing-return check on methods
+        assignment-from-no-return,	# Conflicts with pylint_odoo's own missing-return check on methods
+        no-name-in-module,	# False positives on odoo.addons.* absolute imports
+        import-error	# False positives on odoo.addons.* absolute imports

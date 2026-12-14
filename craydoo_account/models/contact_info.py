@@ -5,15 +5,9 @@ TODO: improve this docstring.
 
 from odoo import models
 
-ADDRESS_FIELD_NAMES = [
-    "street",
-    "house",
-    "address_extra",
-    "city",
-    "zip",
-    "state_id",
-    "country_id",
-]
+from odoo.addons.craydoo_contact.models.contact_address_mixin import (
+    ADDRESS_FIELD_NAMES,
+)
 
 
 class ContactInfo(models.Model):
