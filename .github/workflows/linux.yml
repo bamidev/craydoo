@@ -17,8 +17,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
       - name: Install Nix
-        run: sudo apt-get install -y nix-bin
+        uses: DeterminateSystems/nix-installer-action@main
       - name: Check formatting
-        run: nix --extra-experimenta-features 'nix-command flakes' flake check
+        run: nix --extra-experimental-features 'nix-command flakes' flake check
       - name: Run unit tests
         run: echo TODO
