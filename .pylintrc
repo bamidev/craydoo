@@ -2,4 +2,4 @@
 load-plugins=pylint_odoo
 
 [MESSAGES CONTROL]
-disable=W0223
+disable=W0223,C8101,C8106
