@@ -1,2 +1,5 @@
 [MAIN]
 load-plugins=pylint_odoo
+
+[MESSAGES CONTROL]
+disable=W0223
