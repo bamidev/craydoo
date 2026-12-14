@@ -11,5 +11,4 @@ TODO: improve this docstring.
     "author": "Craydoo",
     "license": "LGPL-3",
     "depends": ["base", "craydoo_stock"],
-    "data": [],
 }
