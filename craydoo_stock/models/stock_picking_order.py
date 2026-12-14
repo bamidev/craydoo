@@ -1,3 +1,8 @@
+"""Picking orders - documents describing stock to move, and their lines.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 from odoo.exceptions import UserError
 
@@ -31,6 +36,11 @@ class StockPickingOrder(models.Model):
     order_line_ids = fields.One2many("cd.stock.picking.order.line", "order_id")
 
     def action_validate(self):
+        """Creates one `cd.stock.transfer` per line and marks the order
+        `done`, locking it against further changes.
+
+        TODO: improve this docstring.
+        """
         for order in self:
             if order.state == "done":
                 raise UserError(self.env._("This picking order is already validated."))
@@ -54,6 +64,12 @@ class StockPickingOrder(models.Model):
 
 
 class StockPickingOrderDraft(models.Model):
+    """A `cd.stock.picking.order` plus default source/destination
+    locations used to prefill new lines.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.stock.picking.order.draft"
     _inherits = {"cd.stock.picking.order": "order_id"}
 
@@ -64,6 +80,11 @@ class StockPickingOrderDraft(models.Model):
 
 
 class StockPickingOrderLine(models.Model):
+    """One product movement within a `cd.stock.picking.order`.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.stock.picking.order.line"
     _description = "Picking Order Line"
 

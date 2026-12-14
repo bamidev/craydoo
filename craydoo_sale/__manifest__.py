@@ -1,3 +1,8 @@
+"""Sale orders for the Craydoo suite.
+
+TODO: improve this docstring.
+"""
+
 {
     "name": "Craydoo Sale",
     "version": "20.0.1.0.0",

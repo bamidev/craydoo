@@ -1,3 +1,8 @@
+"""Reconciliations between debit and credit transfers.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
@@ -5,6 +10,12 @@ from ..fields import UInteger
 
 
 class AccountReconcile(models.Model):
+    """A group of `cd.account.reconcile.part`s that together fully settle
+    the transfers they reference.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.account.reconcile"
     _description = "Reconcile"
 
@@ -12,6 +23,12 @@ class AccountReconcile(models.Model):
 
 
 class AccountReconcilePart(models.Model):
+    """One matched amount between a debit transfer and a credit transfer
+    on the same account.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.account.reconcile.part"
     _description = "Reconcile Part"
 

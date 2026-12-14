@@ -1,9 +1,18 @@
+"""Tests for `cd.account.transfer`.
+
+TODO: improve this docstring.
+"""
+
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
 
 @tagged("post_install", "-at_install")
 class TestAccountTransfer(TransactionCase):
+    """Tests for `cd.account.transfer`.
+
+    TODO: improve this docstring.
+    """
 
     @classmethod
     def setUpClass(cls):
@@ -20,7 +29,9 @@ class TestAccountTransfer(TransactionCase):
         )
         cls.ledger = ledger
 
-    def _post(self, debit_account, credit_account, amount, date, backward_link_id=None):
+    def _post(
+        self, debit_account, credit_account, amount, date, backward_link_id=None
+    ):  # pylint: disable=too-many-arguments,too-many-positional-arguments
         transfer = self.env["cd.account.transfer"].create(
             {
                 "date": date,
@@ -48,6 +59,10 @@ class TestAccountTransfer(TransactionCase):
         )
 
     def test_totals_stay_correct_across_several_transfers(self):
+        """Fiscal year account balances stay correct across several
+        transfers, both on the balance itself and on the account's own
+        aggregated totals.
+        """
         # All within the same (safely past, never "current") fiscal year.
         self._post(self.account_a, self.account_b, 100, "2020-01-10")
         self._post(self.account_b, self.account_c, 50, "2020-02-10")
@@ -80,6 +95,9 @@ class TestAccountTransfer(TransactionCase):
         self.assertEqual(self.account_a.credit_year_total, 0)
 
     def test_opening_balance_carries_forward_to_next_year(self):
+        """A fiscal year's opening balance equals the previous year's
+        closing balance.
+        """
         self._post(self.account_a, self.account_b, 100, "2020-06-01")
         self._post(self.account_a, self.account_b, 40, "2021-01-15")
 
@@ -101,6 +119,9 @@ class TestAccountTransfer(TransactionCase):
         self.assertEqual(balance_2021.closing_balance, -140)
 
     def test_linked_ids_walks_the_whole_chain_both_ways(self):
+        """`linked_ids` follows `backward_link_id`/`forward_link_ids` all
+        the way through the chain, in both directions.
+        """
         t1 = self._post(self.account_a, self.account_b, 10, "2020-01-01")
         t2 = self._post(
             self.account_a, self.account_c, 20, "2020-01-01", backward_link_id=t1
@@ -117,6 +138,7 @@ class TestAccountTransfer(TransactionCase):
         self.assertFalse(t4.linked_ids)
 
     def test_transfer_is_immutable(self):
+        """A posted transfer can't be written to or deleted."""
         transfer = self._post(self.account_a, self.account_b, 10, "2020-01-01")
         with self.assertRaises(UserError):
             transfer.write({"date": "2020-01-02"})

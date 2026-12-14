@@ -1,3 +1,8 @@
+"""Craydoo Contact models.
+
+TODO: improve this docstring.
+"""
+
 from . import contact_primaries_mixin
 from . import contact_address_mixin
 from . import contact_info

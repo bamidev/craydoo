@@ -1,8 +1,18 @@
+"""People, one of the contact kinds mixed into `cd.contact.info`.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 
 class ContactPerson(models.Model):
+    """A person-type contact.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.contact.person"
     _description = "Person"
     _inherit = ["cd.contact.mixin"]

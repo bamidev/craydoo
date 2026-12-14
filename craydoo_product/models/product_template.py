@@ -1,7 +1,17 @@
+"""Product templates - the shared definition behind one or more variants.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 
 
 class ProductTemplate(models.Model):
+    """A product definition, shared by its `cd.product.variant`s.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.product.template"
     _inherit = ["mail.thread"]
     _description = "Product Template"

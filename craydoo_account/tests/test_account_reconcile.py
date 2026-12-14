@@ -1,9 +1,18 @@
+"""Tests for `cd.account.reconcile`/`cd.account.reconcile.part`.
+
+TODO: improve this docstring.
+"""
+
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
 
 @tagged("post_install", "-at_install")
 class TestAccountReconcile(TransactionCase):
+    """Tests for `cd.account.reconcile`/`cd.account.reconcile.part`.
+
+    TODO: improve this docstring.
+    """
 
     @classmethod
     def setUpClass(cls):
@@ -46,6 +55,9 @@ class TestAccountReconcile(TransactionCase):
         )
 
     def test_part_requires_allow_reconciles(self):
+        """Creating a part on an account that doesn't allow reconciliation
+        raises.
+        """
         invoice = self._post(self.receivable, self.revenue, 1000)
         payment = self._post(self.bank, self.receivable, 1000)
         with self.assertRaises(ValidationError):
@@ -59,6 +71,9 @@ class TestAccountReconcile(TransactionCase):
             )
 
     def test_part_requires_matching_debit_side(self):
+        """Creating a part whose debit transfer doesn't actually debit the
+        given account raises.
+        """
         invoice = self._post(self.receivable, self.revenue, 1000)
         other_invoice = self._post(self.receivable, self.revenue, 500)
         with self.assertRaises(ValidationError):
@@ -72,6 +87,7 @@ class TestAccountReconcile(TransactionCase):
             )
 
     def test_residual_amount_updates_on_both_sides(self):
+        """Reconciling a part reduces both transfers' residual amount."""
         invoice = self._post(self.receivable, self.revenue, 1000)
         payment = self._post(self.bank, self.receivable, 1000)
         self.assertEqual(invoice.residual_amount, 1000)
@@ -89,6 +105,9 @@ class TestAccountReconcile(TransactionCase):
         self.assertEqual(payment.residual_amount, 0)
 
     def test_wizard_fully_settles_and_groups_into_reconcile(self):
+        """Fully settling both transfers groups every part of either into
+        one reconcile.
+        """
         invoice = self._post(self.receivable, self.revenue, 1000)
         payment = self._post(self.bank, self.receivable, 1000)
 
@@ -112,6 +131,9 @@ class TestAccountReconcile(TransactionCase):
         self.assertEqual(reconciles.part_ids.credit_transfer_id, payment)
 
     def test_wizard_partial_match_does_not_create_reconcile(self):
+        """A partial match leaves a residual amount and creates no
+        reconcile.
+        """
         invoice = self._post(self.receivable, self.revenue, 1000)
         payment = self._post(self.bank, self.receivable, 600)
 
@@ -130,6 +152,9 @@ class TestAccountReconcile(TransactionCase):
         self.assertFalse(self.env["cd.account.reconcile"].search([]))
 
     def test_wizard_rejects_amount_above_residual(self):
+        """Reconciling more than either transfer's residual amount
+        raises.
+        """
         invoice = self._post(self.receivable, self.revenue, 1000)
         payment = self._post(self.bank, self.receivable, 600)
 

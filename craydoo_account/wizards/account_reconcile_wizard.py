@@ -1,3 +1,8 @@
+"""Wizard for manually reconciling two open transfers.
+
+TODO: improve this docstring.
+"""
+
 from odoo import Command, fields, models  # pylint: disable=no-name-in-module
 from odoo.exceptions import UserError
 
@@ -29,6 +34,12 @@ class AccountReconcileWizard(models.TransientModel):
     amount = fields.Integer(required=True)
 
     def action_reconcile(self):
+        """Creates the `cd.account.reconcile.part` for `amount`, grouping
+        every part of either transfer into a `cd.account.reconcile` once
+        both are fully settled.
+
+        TODO: improve this docstring.
+        """
         self.ensure_one()
         debit, credit = self.debit_transfer_id, self.credit_transfer_id
         if self.amount <= 0:

@@ -1,3 +1,8 @@
+"""Accounting accounts and their running totals.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 
 from ..fields import UBigInteger

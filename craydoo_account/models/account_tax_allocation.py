@@ -1,7 +1,17 @@
+"""Allocation of a tax's amount across destination accounts.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 
 
 class AccountTaxAllocation(models.AbstractModel):
+    """Mixin providing `invoice_line_ids`/`refund_line_ids` to a tax model.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.account.tax.allocation"
     _description = "Tax Allocation"
 
@@ -12,6 +22,12 @@ class AccountTaxAllocation(models.AbstractModel):
 
 
 class AccountTaxAllocationLine(models.Model):
+    """One destination account and its share (`percentage`) of a tax's
+    amount.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.account.tax.allocation.line"
     _description = "Tax Allocation Line"
     _order = "sequence, id"

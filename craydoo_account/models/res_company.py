@@ -1,7 +1,18 @@
+"""Per-company accounting defaults.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 
 
 class ResCompany(models.Model):
+    """Adds the default ledger/accounts used by the Craydoo Account
+    module.
+
+    TODO: improve this docstring.
+    """
+
     _inherit = "res.company"
 
     account_ledger_id = fields.Many2one(

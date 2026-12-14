@@ -1,3 +1,8 @@
+"""Custom field types used across the Craydoo Account models.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields
 from odoo.tools import sql
 

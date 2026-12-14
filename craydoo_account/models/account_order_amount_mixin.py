@@ -1,3 +1,8 @@
+"""Shared order/order-line amount computation mixins.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 
 from ..fields import UInteger

@@ -1,3 +1,8 @@
+"""Inventory and warehouse operations for the Craydoo suite.
+
+TODO: improve this docstring.
+"""
+
 {
     "name": "Craydoo Stock",
     "version": "20.0.0.0.0",

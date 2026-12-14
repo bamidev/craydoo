@@ -1,9 +1,19 @@
+"""Email addresses attached to a `cd.contact.info`.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.tools.mail import email_normalize
 
 
 class ContactEmail(models.Model):
+    """One email address belonging to a `cd.contact.info`.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.contact.email"
     _description = "Email Address"
     _inherit = ["cd.contact.primaries_mixin"]

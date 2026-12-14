@@ -1,10 +1,22 @@
+"""Tests for `cd.account.tax`.
+
+TODO: improve this docstring.
+"""
+
 from odoo.tests import TransactionCase, tagged
 
 
 @tagged("post_install", "-at_install")
 class TestAccountTax(TransactionCase):
+    """Tests for `cd.account.tax`.
+
+    TODO: improve this docstring.
+    """
 
     def test_percent_tax_excluded(self):
+        """A percentage tax not included in the price is added on top of
+        the total.
+        """
         tax = self.env["cd.account.tax"].create(
             {
                 "name": "15%",
@@ -17,6 +29,9 @@ class TestAccountTax(TransactionCase):
         self.assertAlmostEqual(res["total_included"], 230.0)
 
     def test_percent_tax_included(self):
+        """A percentage tax included in the price is carved out of the
+        total instead of added on top of it.
+        """
         tax = self.env["cd.account.tax"].create(
             {
                 "name": "15% incl",
@@ -30,6 +45,9 @@ class TestAccountTax(TransactionCase):
         self.assertAlmostEqual(res["total_included"], 115.0)
 
     def test_fixed_tax(self):
+        """A fixed-amount tax scales with quantity, not with the base
+        amount.
+        """
         tax = self.env["cd.account.tax"].create(
             {
                 "name": "Eco fee",
@@ -42,6 +60,9 @@ class TestAccountTax(TransactionCase):
         self.assertAlmostEqual(res["total_included"], 165.0)
 
     def test_invoice_allocation_lines_are_separate_from_refund_lines(self):
+        """Invoice allocation lines stay separate from refund allocation
+        lines.
+        """
         tax = self.env["cd.account.tax"].create({"name": "21%", "amount": 21.0})
         tag = self.env["cd.account.tax.tag"].create({"name": "Box 1"})
         ledger = self.env["cd.account.ledger"].create({"name": "Test Ledger"})

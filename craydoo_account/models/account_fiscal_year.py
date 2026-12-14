@@ -1,9 +1,19 @@
+"""Per-account running balances, tracked per fiscal year.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 
 from ..fields import BigInteger, UBigInteger
 
 
 class AccountFiscalYear(models.Model):
+    """A single fiscal year, identified by its `year`.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.account.fiscal.year"
     _description = "Fiscal Year"
     _order = "year"
@@ -17,6 +27,12 @@ class AccountFiscalYear(models.Model):
 
 
 class AccountFiscalYearAccountBalance(models.Model):
+    """One account's opening/closing debit and credit totals for a single
+    fiscal year.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.account.fiscal.year.account.balance"
     _description = "Fiscal Year Account Balance"
     _order = "fiscal_year_id"

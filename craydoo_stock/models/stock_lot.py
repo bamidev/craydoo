@@ -1,7 +1,17 @@
+"""Lot numbers for lot-tracked products.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 
 
 class StockLot(models.Model):
+    """A lot number for a lot-tracked `cd.product.variant`.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.stock.lot"
     _description = "Stock Lot"
 

@@ -1,7 +1,17 @@
+"""Phone numbers attached to a `cd.contact.info`.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 
 
 class ContactPhone(models.Model):
+    """One phone number belonging to a `cd.contact.info`.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.contact.phone"
     _description = "Phone Number"
     _inherit = ["cd.contact.primaries_mixin"]

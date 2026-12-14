@@ -1,3 +1,8 @@
+"""Craydoo Account models.
+
+TODO: improve this docstring.
+"""
+
 from . import account_locked_mixin
 from . import account_order_amount_mixin
 from . import account_address

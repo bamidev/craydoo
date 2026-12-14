@@ -134,8 +134,9 @@ class AccountTransfer(models.Model):
     residual_amount = fields.Integer(compute="_compute_residual_amount", store=True)
 
     def _auto_init(self):
-        super()._auto_init()
+        result = super()._auto_init()
         self.env.cr.execute(_immutable_sql(self._table, TRANSFER_IMMUTABLE_COLUMNS))
+        return result
 
     def init(self):
         result = super().init()
@@ -264,10 +265,11 @@ class AccountTransferPosted(models.Model):
     )
 
     def _auto_init(self):
-        super()._auto_init()
+        result = super()._auto_init()
         self.env.cr.execute(
             _immutable_sql(self._table, TRANSFER_POSTED_IMMUTABLE_COLUMNS)
         )
+        return result
 
     @api.model_create_multi
     def create(self, vals_list):

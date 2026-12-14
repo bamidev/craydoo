@@ -1,7 +1,17 @@
+"""Serial numbers for serial-tracked products.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 
 
 class StockSerial(models.Model):
+    """A serial number for a serial-tracked `cd.product.variant`.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.stock.serial"
     _description = "Stock Serial Number"
     _rec_name = "serial"

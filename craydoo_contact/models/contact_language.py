@@ -1,7 +1,17 @@
+"""Languages attached to a `cd.contact.info`.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 
 
 class ContactLanguage(models.Model):
+    """One language belonging to a `cd.contact.info`.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.contact.language"
     _description = "Language"
     _inherit = ["cd.contact.primaries_mixin"]

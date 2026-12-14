@@ -1,3 +1,8 @@
+"""Wizard offering a product copy when tracking can't be enabled in place.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 
 
@@ -26,6 +31,11 @@ class ProductTemplateEnableTrackingWizard(models.TransientModel):
             )
 
     def action_create_copy(self):
+        """Creates a copy of `template_id` with `field_name` enabled, and
+        opens it.
+
+        TODO: improve this docstring.
+        """
         self.ensure_one()
         copy = self.template_id.copy({self.field_name: True})
         return {

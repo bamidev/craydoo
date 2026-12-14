@@ -1,3 +1,8 @@
+"""Contact information for the Craydoo suite.
+
+TODO: improve this docstring.
+"""
+
 {
     "name": "Craydoo Contact",
     "version": "20.0.1.0.0",

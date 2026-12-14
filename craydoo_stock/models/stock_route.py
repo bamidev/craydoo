@@ -1,3 +1,8 @@
+"""Stock routes and their steps.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 
 

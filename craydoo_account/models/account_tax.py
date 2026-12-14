@@ -1,9 +1,20 @@
+"""Taxes applied to invoice/order lines.
+
+TODO: improve this docstring.
+"""
+
 from math import floor
 
 from odoo import fields, models
 
 
 class AccountTax(models.Model):
+    """A tax rate (percentage or fixed amount), applied to a base amount
+    and allocated to destination accounts via `cd.account.tax.allocation`.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.account.tax"
     _description = "Tax"
     _inherit = ["cd.account.tax.allocation"]

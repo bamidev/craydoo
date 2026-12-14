@@ -1,3 +1,8 @@
+"""Product catalog for the Craydoo suite.
+
+TODO: improve this docstring.
+"""
+
 {
     "name": "Craydoo Product",
     "version": "20.0.0.0.0",

@@ -1,3 +1,8 @@
+"""Tests for `cd.account.invoice.draft`.
+
+TODO: improve this docstring.
+"""
+
 from odoo import Command  # pylint: disable=no-name-in-module
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
@@ -5,6 +10,11 @@ from odoo.tests import TransactionCase, tagged
 
 @tagged("post_install", "-at_install")
 class TestAccountInvoiceDraft(TransactionCase):
+    """Tests for `cd.account.invoice.draft`.
+
+    TODO: improve this docstring.
+    """
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -26,6 +36,7 @@ class TestAccountInvoiceDraft(TransactionCase):
         )
 
     def test_create_auto_creates_invoice(self):
+        """Creating a draft without an explicit invoice auto-creates one."""
         draft = self.env["cd.account.invoice.draft"].create(
             {
                 "billing_contact_id": self.contact.contact_info_id.id,
@@ -34,6 +45,9 @@ class TestAccountInvoiceDraft(TransactionCase):
         self.assertTrue(draft.invoice_id)
 
     def test_create_with_explicit_invoice(self):
+        """Creating a draft with an explicit invoice keeps that invoice
+        instead of creating a new one.
+        """
         address = self.env["cd.account.address"].create({"name": "Jane Doe"})
         invoice = self.env["cd.account.invoice"].create(
             {"billing_address_id": address.id}
@@ -48,6 +62,7 @@ class TestAccountInvoiceDraft(TransactionCase):
         self.assertEqual(draft.billing_contact_id, self.contact.contact_info_id)
 
     def test_action_post_requires_accounts(self):
+        """Posting without debit/credit accounts configured raises."""
         draft = self.env["cd.account.invoice.draft"].create(
             {
                 "billing_contact_id": self.contact.contact_info_id.id,
@@ -57,6 +72,7 @@ class TestAccountInvoiceDraft(TransactionCase):
             draft.action_post()
 
     def test_action_post_raises_if_already_locked(self):
+        """Posting a draft whose invoice is already locked raises."""
         draft = self.env["cd.account.invoice.draft"].create(
             {
                 "billing_contact_id": self.contact.contact_info_id.id,
@@ -67,6 +83,9 @@ class TestAccountInvoiceDraft(TransactionCase):
             draft.action_post()
 
     def test_action_post_creates_transfer(self):
+        """Posting a draft creates and posts the matching transfer, then
+        deletes the draft.
+        """
         draft = self.env["cd.account.invoice.draft"].create(
             {
                 "billing_contact_id": self.contact.contact_info_id.id,
@@ -97,6 +116,9 @@ class TestAccountInvoiceDraft(TransactionCase):
             transfer.unlink()
 
     def test_action_post_splits_tax_across_allocations(self):
+        """Posting splits the invoice total into separate revenue and tax
+        transfer legs.
+        """
         vat_account = self.env["cd.account.account"].create(
             {
                 "name": "VAT Payable",
@@ -149,6 +171,7 @@ class TestAccountInvoiceDraft(TransactionCase):
         self.assertEqual(revenue_transfer.posted_id.amount, 10000)
 
     def test_action_post_requires_tax_allocation(self):
+        """Posting with a tax that has no configured allocation raises."""
         tax = self.env["cd.account.tax"].create(
             {
                 "name": "21% unconfigured",

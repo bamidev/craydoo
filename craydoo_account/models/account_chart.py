@@ -1,3 +1,8 @@
+"""Reusable charts of accounts applied onto a ledger.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 
 

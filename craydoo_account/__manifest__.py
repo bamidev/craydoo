@@ -1,3 +1,8 @@
+"""Accounting for the Craydoo suite.
+
+TODO: improve this docstring.
+"""
+
 {
     "name": "Craydoo Account",
     "version": "20.0.1.0.0",

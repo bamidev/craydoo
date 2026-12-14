@@ -1,3 +1,8 @@
+"""Shared postal-address fields.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 
 

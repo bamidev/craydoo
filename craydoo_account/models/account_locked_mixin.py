@@ -1,3 +1,8 @@
+"""Shared immutability behaviour for lockable records.
+
+TODO: improve this docstring.
+"""
+
 from odoo import models
 from odoo.exceptions import UserError
 

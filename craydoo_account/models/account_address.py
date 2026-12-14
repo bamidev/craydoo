@@ -52,8 +52,9 @@ class AccountAddress(models.Model):
     )
 
     def _auto_init(self):
-        super()._auto_init()
+        result = super()._auto_init()
         self.env.cr.execute(_IMMUTABLE_SQL)
+        return result
 
     def write(self, vals):  # pylint: disable=method-required-super
         raise UserError(self.env._("Invoice addresses cannot be changed."))

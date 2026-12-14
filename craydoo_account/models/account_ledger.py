@@ -1,3 +1,8 @@
+"""Ledgers - named groupings of accounts.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 
 

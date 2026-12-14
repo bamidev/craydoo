@@ -1,3 +1,8 @@
+"""Stock locations - where stock is kept or moves to/from.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 
 LOCATION_USAGES = [
@@ -8,6 +13,11 @@ LOCATION_USAGES = [
 
 
 class StockLocation(models.Model):
+    """A place stock can be in - internal, or a customer's/supplier's.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.stock.location"
     _description = "Stock Location"
 

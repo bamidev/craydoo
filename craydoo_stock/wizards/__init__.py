@@ -1,0 +1,1 @@
+from . import product_template_enable_tracking_wizard

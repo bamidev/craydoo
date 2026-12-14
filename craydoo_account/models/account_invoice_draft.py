@@ -1,3 +1,8 @@
+"""Invoice drafts, posted into immutable accounting transfers.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
@@ -138,6 +143,12 @@ class AccountInvoiceDraft(models.Model):
         return list(totals.items())
 
     def action_post(self):
+        """Posts every draft in `self`: creates its `cd.account.invoice`
+        transfer legs (split across tax/revenue accounts), locks the
+        underlying invoice, then deletes the draft.
+
+        TODO: improve this docstring.
+        """
         for draft in self:
             if draft.invoice_id.locked:
                 raise UserError(self.env._("This invoice is already posted."))

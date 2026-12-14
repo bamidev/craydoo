@@ -1,3 +1,8 @@
+"""Resolves invoice line accounts from product/category configuration.
+
+TODO: improve this docstring.
+"""
+
 {
     "name": "Craydoo Account Product",
     "version": "20.0.0.0.0",

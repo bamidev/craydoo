@@ -1,7 +1,17 @@
+"""Product variants of a `cd.product.template`.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 
 
 class ProductVariant(models.Model):
+    """One sellable/trackable variant of a `cd.product.template`.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.product.variant"
     _inherit = ["mail.thread"]
     _description = "Product Variant"
