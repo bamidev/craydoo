@@ -27,9 +27,7 @@ class SaleOrder(models.Model):
     customer_contact_id = fields.Many2one(
         "cd.contact.info", required=True, string="Customer"
     )
-    date = fields.Date(
-        required=True, default=lambda self: fields.Date.context_today(self)
-    )
+    date = fields.Date(required=True, default=fields.Date.context_today)
     currency_id = fields.Many2one(
         "res.currency", required=True, default=lambda self: self.env.company.currency_id
     )
@@ -52,7 +50,7 @@ class SaleOrder(models.Model):
     )
 
     def init(self):
-        super().init()
+        result = super().init()
         create_index(
             self.env.cr,
             "cd_sale_order_date_brin_index",
@@ -60,6 +58,7 @@ class SaleOrder(models.Model):
             ["date"],
             method="brin",
         )
+        return result
 
 
 class SaleOrderDraft(models.Model):
