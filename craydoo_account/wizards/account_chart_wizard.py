@@ -1,3 +1,8 @@
+"""Apply-chart-of-accounts wizard.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 from odoo.exceptions import UserError
 

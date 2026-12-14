@@ -1,3 +1,8 @@
+"""Stock picking type scan-mode settings.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 
 SCAN_MODES = [
@@ -8,6 +13,11 @@ SCAN_MODES = [
 
 
 class StockPickingType(models.Model):
+    """Adds scan-mode settings to a picking type.
+
+    TODO: improve this docstring.
+    """
+
     _inherit = "cd.stock.picking.type"
 
     product_scan_mode = fields.Selection(
