@@ -165,6 +165,29 @@ class AccountInvoiceDraft(models.Model):
             totals[account] = totals.get(account, 0) + portion
         return list(totals.items())
 
+    def _legs(self, invoice, debit_account, credit_account, ledger):
+        """`(account, amount)` pairs (amount in minor currency units) for
+        `invoice`, split across tax/revenue accounts - raises if any of
+        them doesn't belong to `ledger`, same ledger as `debit_account`.
+        """
+        tax_legs = self._tax_legs(invoice)
+        revenue_amount = invoice.amount_total - sum(
+            amount for _account, amount in tax_legs
+        )
+        revenue_legs = self._revenue_legs(invoice, revenue_amount, credit_account)
+
+        legs = revenue_legs + tax_legs
+        for account, _amount in legs:
+            if account.ledger_id != ledger:
+                raise UserError(
+                    self.env._(
+                        "%(account)s doesn't belong to the same ledger as %(debit_account)s.",
+                        account=account.name,
+                        debit_account=debit_account.name,
+                    )
+                )
+        return legs
+
     def action_post(self):
         """Posts every draft in `self`: creates its `cd.account.invoice`
         transfer legs (split across tax/revenue accounts), locks the
@@ -194,50 +217,19 @@ class AccountInvoiceDraft(models.Model):
                     self.env["ir.sequence"].next_by_code("cd.account.invoice") or "/"
                 )
 
-            tax_legs = self._tax_legs(invoice)
-            revenue_amount = invoice.amount_total - sum(
-                amount for _account, amount in tax_legs
-            )
-            revenue_legs = self._revenue_legs(invoice, revenue_amount, credit_account)
-
-            legs = revenue_legs + tax_legs
-            for account, _amount in legs:
-                if account.ledger_id != ledger:
-                    raise UserError(
-                        self.env._(
-                            "%(account)s doesn't belong to the same ledger as %(debit_account)s.",
-                            account=account.name,
-                            debit_account=debit_account.name,
-                        )
-                    )
+            legs = self._legs(invoice, debit_account, credit_account, ledger)
 
             entry = self.env["cd.account.journal.entry"].create(
                 {"journal_id": draft.journal_id.id}
             )
-
-            first_transfer = None
-            last_transfer = None
-            for account, amount in legs:
-                transfer_draft = self.env["cd.account.transfer.draft"].create(
-                    {
-                        "date": fields.Date.context_today(self),
-                        "ledger_id": ledger.id,
-                        "type": "invoice",
-                        "amount": amount,
-                        "currency_id": invoice.currency_id.id,
-                        "debit_account_id": debit_account.id,
-                        "credit_account_id": account.id,
-                        "backward_link_id": (
-                            last_transfer.id if last_transfer else False
-                        ),
-                        "billing_contact_id": draft.billing_contact_id.id,
-                        "entry_id": entry.id,
-                    }
-                )
-                last_transfer = transfer_draft.action_post()
-                first_transfer = first_transfer or last_transfer
-
-            entry.first_transfer_id = first_transfer.id
+            last_transfer = entry._create_transfer_chain(
+                fields.Date.context_today(self),
+                ledger,
+                invoice.currency_id,
+                debit_account,
+                draft.billing_contact_id,
+                legs,
+            )
 
             invoice.transfer_id = last_transfer.id
             invoice.date = last_transfer.date

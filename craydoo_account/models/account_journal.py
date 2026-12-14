@@ -40,8 +40,39 @@ class AccountJournalEntry(models.Model):
     _name = "cd.account.journal.entry"
     _description = "Journal Entry"
 
-    journal_id = fields.Many2one("cd.account.journal", required=True, readonly=True)
+    journal_id = fields.Many2one("cd.account.journal", required=True)
     first_transfer_id = fields.Many2one("cd.account.transfer", readonly=True)
     line_ids = fields.Many2many(
         "cd.account.transfer", related="first_transfer_id.linked_ids"
     )
+
+    def _create_transfer_chain(
+        self, date, ledger, currency, debit_account, billing_contact, legs
+    ):  # pylint: disable=too-many-arguments,too-many-positional-arguments
+        """Creates a `cd.account.transfer` for each `(account, amount)` pair
+        in `legs`, chained via `backward_link_id` and all attached to this
+        entry, sets `first_transfer_id` to the chain's root, and returns
+        its last transfer.
+        """
+        self.ensure_one()
+        first_transfer = None
+        last_transfer = None
+        for account, amount in legs:
+            transfer_draft = self.env["cd.account.transfer.draft"].create(
+                {
+                    "date": date,
+                    "ledger_id": ledger.id,
+                    "type": "invoice",
+                    "amount": amount,
+                    "currency_id": currency.id,
+                    "debit_account_id": debit_account.id,
+                    "credit_account_id": account.id,
+                    "backward_link_id": last_transfer.id if last_transfer else False,
+                    "billing_contact_id": billing_contact.id,
+                    "entry_id": self.id,
+                }
+            )
+            last_transfer = transfer_draft.action_post()
+            first_transfer = first_transfer or last_transfer
+        self.first_transfer_id = first_transfer.id
+        return last_transfer
