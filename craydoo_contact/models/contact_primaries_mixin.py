@@ -1,3 +1,8 @@
+"""Shared single-primary-per-group behaviour.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 
 

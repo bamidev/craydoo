@@ -1,3 +1,8 @@
+"""Invoices.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.sql import create_index
@@ -24,13 +29,10 @@ class AccountInvoice(models.Model):
         readonly=True,
         copy=False,
         ondelete="restrict",
-        string="Billing Address",
     )
     language_id = fields.Many2one("res.lang")
 
-    date = fields.Date(
-        required=True, default=lambda self: fields.Date.context_today(self)
-    )
+    date = fields.Date(required=True, default=fields.Date.context_today)
     due_date = fields.Date()
     currency_id = fields.Many2one(
         "res.currency", required=True, default=lambda self: self.env.company.currency_id
@@ -63,7 +65,7 @@ class AccountInvoice(models.Model):
     )
 
     def init(self):
-        super().init()
+        result = super().init()
         create_index(
             self.env.cr,
             "cd_account_invoice_date_brin_index",
@@ -71,6 +73,7 @@ class AccountInvoice(models.Model):
             ["date"],
             method="brin",
         )
+        return result
 
     @api.depends("amount_untaxed", "amount_tax", "amount_total", "currency_id")
     def _compute_amount_currency(self):
@@ -117,7 +120,7 @@ class AccountInvoice(models.Model):
         supplied with partitions, so there's always one ready for next
         year's invoices.
         """
-        for tablename, date_column in PARTITIONED_TABLES:
+        for tablename, _date_column in PARTITIONED_TABLES:
             ensure_year_partitions(self.env.cr, tablename)
 
 
@@ -158,7 +161,7 @@ class AccountInvoiceLine(models.Model):
     locked = fields.Boolean(related="invoice_id.locked", store=True)
 
     def init(self):
-        super().init()
+        result = super().init()
         create_index(
             self.env.cr,
             "cd_account_invoice_line_date_brin_index",
@@ -166,6 +169,7 @@ class AccountInvoiceLine(models.Model):
             ["date"],
             method="brin",
         )
+        return result
 
     amount_revenue = UInteger(compute="_compute_amounts")
     amount_tax = UInteger(compute="_compute_amounts")

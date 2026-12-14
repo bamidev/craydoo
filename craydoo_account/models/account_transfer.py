@@ -1,3 +1,8 @@
+"""Accounting transfers (double-entry ledger movements).
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL
@@ -129,12 +134,11 @@ class AccountTransfer(models.Model):
     residual_amount = fields.Integer(compute="_compute_residual_amount", store=True)
 
     def _auto_init(self):
-        result = super()._auto_init()
+        super()._auto_init()
         self.env.cr.execute(_immutable_sql(self._table, TRANSFER_IMMUTABLE_COLUMNS))
-        return result
 
     def init(self):
-        super().init()
+        result = super().init()
         create_index(
             self.env.cr,
             "cd_account_transfer_date_brin_index",
@@ -142,6 +146,7 @@ class AccountTransfer(models.Model):
             ["date"],
             method="brin",
         )
+        return result
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -156,20 +161,20 @@ class AccountTransfer(models.Model):
         `cd.account.fiscal.year`/`cd.account.fiscal.year.account.balance`,
         but still need to be able to post invoices, which bumps them.
         """
-        FiscalYear = self.env["cd.account.fiscal.year"].sudo()
-        fiscal_year = FiscalYear.search([("year", "=", year)])
+        fiscal_year_model = self.env["cd.account.fiscal.year"].sudo()
+        fiscal_year = fiscal_year_model.search([("year", "=", year)])
         if not fiscal_year:
-            fiscal_year = FiscalYear.create({"year": year})
+            fiscal_year = fiscal_year_model.create({"year": year})
 
-        Balance = self.env["cd.account.fiscal.year.account.balance"].sudo()
-        balance = Balance.search(
+        balance_model = self.env["cd.account.fiscal.year.account.balance"].sudo()
+        balance = balance_model.search(
             [
                 ("fiscal_year_id", "=", fiscal_year.id),
                 ("account_id", "=", account_id),
             ]
         )
         if not balance:
-            balance = Balance.create(
+            balance = balance_model.create(
                 {"fiscal_year_id": fiscal_year.id, "account_id": account_id}
             )
         balance[field] = balance[field] + amount
@@ -206,10 +211,12 @@ class AccountTransfer(models.Model):
                 sum(transfer.posted_id.mapped("amount")) - reconciled
             )
 
-    def unlink(self):
-        raise UserError(self.env._("Accounting history cannot be deleted."))
+    def unlink(self):  # pylint: disable=method-required-super
+        raise UserError(  # pylint: disable=no-raise-unlink
+            self.env._("Accounting history cannot be deleted.")
+        )
 
-    def write(self, vals):
+    def write(self, vals):  # pylint: disable=method-required-super
         raise UserError(self.env._("Accounting history cannot be changed."))
 
 
@@ -257,11 +264,10 @@ class AccountTransferPosted(models.Model):
     )
 
     def _auto_init(self):
-        result = super()._auto_init()
+        super()._auto_init()
         self.env.cr.execute(
             _immutable_sql(self._table, TRANSFER_POSTED_IMMUTABLE_COLUMNS)
         )
-        return result
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -277,10 +283,12 @@ class AccountTransferPosted(models.Model):
             )
         return posted
 
-    def unlink(self):
-        raise UserError(self.env._("Accounting history cannot be deleted."))
+    def unlink(self):  # pylint: disable=method-required-super
+        raise UserError(  # pylint: disable=no-raise-unlink
+            self.env._("Accounting history cannot be deleted.")
+        )
 
-    def write(self, vals):
+    def write(self, vals):  # pylint: disable=method-required-super
         raise UserError(self.env._("Accounting history cannot be changed."))
 
 
@@ -346,7 +354,9 @@ class AccountTransferPending(models.Model):
         )
 
 
-class AccountTransferDraft(models.TransientModel):
+class AccountTransferDraft(
+    models.TransientModel
+):  # pylint: disable=no-wizard-in-models
     """A manually-entered transfer, not yet backed by any
     `cd.account.transfer` - mutable, holding its own copies of the fields
     `cd.account.transfer` would otherwise hold, since that record doesn't

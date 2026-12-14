@@ -1,3 +1,8 @@
+"""Invoice addresses.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.tools import SQL
@@ -47,9 +52,8 @@ class AccountAddress(models.Model):
     )
 
     def _auto_init(self):
-        result = super()._auto_init()
+        super()._auto_init()
         self.env.cr.execute(_IMMUTABLE_SQL)
-        return result
 
-    def write(self, vals):
+    def write(self, vals):  # pylint: disable=method-required-super
         raise UserError(self.env._("Invoice addresses cannot be changed."))

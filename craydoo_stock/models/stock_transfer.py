@@ -1,3 +1,8 @@
+"""Stock transfers (inventory movements).
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools.sql import create_index
@@ -36,7 +41,7 @@ class StockTransfer(models.Model):
     lot_id = fields.Many2one("cd.stock.lot", readonly=True, ondelete="restrict")
 
     def init(self):
-        super().init()
+        result = super().init()
         create_index(
             self.env.cr,
             "cd_stock_transfer_date_brin_index",
@@ -44,21 +49,22 @@ class StockTransfer(models.Model):
             ["date"],
             method="brin",
         )
+        return result
 
     def _bump_quantity(self, location_id, delta):
         """`sudo()` - regular users can only read `cd.stock.quantity`,
         but still need to be able to create transfers, which bumps it.
         """
         self.ensure_one()
-        Quantity = self.env["cd.stock.quantity"].sudo()
-        quantity = Quantity.search(
+        quantity_model = self.env["cd.stock.quantity"].sudo()
+        quantity = quantity_model.search(
             [
                 ("product_id", "=", self.product_id.id),
                 ("location_id", "=", location_id),
             ]
         )
         if not quantity:
-            quantity = Quantity.create(
+            quantity = quantity_model.create(
                 {
                     "product_id": self.product_id.id,
                     "location_id": location_id,
@@ -106,10 +112,12 @@ class StockTransfer(models.Model):
             transfer._bump_quantity(transfer.location_dest_id.id, transfer.quantity)
         return transfers
 
-    def unlink(self):
-        raise UserError(self.env._("Stock history cannot be deleted."))
+    def unlink(self):  # pylint: disable=method-required-super
+        raise UserError(  # pylint: disable=no-raise-unlink
+            self.env._("Stock history cannot be deleted.")
+        )
 
-    def write(self, vals):
+    def write(self, vals):  # pylint: disable=method-required-super
         raise UserError(self.env._("Stock history cannot be changed."))
 
 

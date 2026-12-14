@@ -1,3 +1,8 @@
+"""Purchase orders.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 from odoo.exceptions import UserError
 from odoo.tools.sql import create_index
@@ -28,9 +33,7 @@ class PurchaseOrder(models.Model):
     vendor_address_id = fields.Many2one(
         "cd.account.address", readonly=True, copy=False, ondelete="restrict"
     )
-    date = fields.Date(
-        required=True, default=lambda self: fields.Date.context_today(self)
-    )
+    date = fields.Date(required=True, default=fields.Date.context_today)
     currency_id = fields.Many2one(
         "res.currency", required=True, default=lambda self: self.env.company.currency_id
     )
@@ -62,7 +65,7 @@ class PurchaseOrder(models.Model):
     )
 
     def init(self):
-        super().init()
+        result = super().init()
         create_index(
             self.env.cr,
             "cd_purchase_order_date_brin_index",
@@ -70,6 +73,7 @@ class PurchaseOrder(models.Model):
             ["date"],
             method="brin",
         )
+        return result
 
     def _tax_breakdown(self):
         """`{tax: amount}` for every tax used on this order's lines,
@@ -155,6 +159,10 @@ class PurchaseOrder(models.Model):
         return list(totals.items())
 
     def action_confirm(self):
+        """Confirm every order in `self`, posting its ledger transfers.
+
+        TODO: improve this docstring.
+        """
         for order in self:
             if order.state == "done":
                 raise UserError(self.env._("This purchase order is already confirmed."))
@@ -220,6 +228,11 @@ class PurchaseOrder(models.Model):
 
 
 class PurchaseOrderLine(models.Model):
+    """A purchase order line.
+
+    TODO: improve this docstring.
+    """
+
     _name = "cd.purchase.order.line"
     _description = "Purchase Order Line"
     _inherit = ["cd.account.order.line.amount.mixin"]

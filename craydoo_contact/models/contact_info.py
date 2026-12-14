@@ -1,9 +1,14 @@
+"""Raw contact information.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 from odoo.tools.date_utils import all_timezones
 
 
-def _tz_get(self):
-    return [(tz, tz) for tz in all_timezones]
+def _tz_get(_self):
+    return [(tz, tz) for tz in all_timezones]  # pylint: disable=not-an-iterable
 
 
 class ContactInfo(models.Model):
@@ -127,4 +132,4 @@ class ContactInfo(models.Model):
 
     tz = fields.Selection(_tz_get, string="Timezone")
 
-    company_id = fields.Many2one("res.company", string="Company")
+    company_id = fields.Many2one("res.company")

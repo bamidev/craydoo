@@ -1,9 +1,21 @@
+"""Vendor pricelists.
+
+TODO: improve this docstring.
+"""
+
 from odoo import api, fields, models
 
-from odoo.addons.craydoo_account.fields import UInteger
+from odoo.addons.craydoo_account.fields import (  # pylint: disable=import-error,no-name-in-module
+    UInteger,
+)
 
 
 class ProductTemplate(models.Model):
+    """Adds `supplierinfo_ids` to `cd.product.template`.
+
+    TODO: improve this docstring.
+    """
+
     _inherit = "cd.product.template"
 
     supplierinfo_ids = fields.One2many("cd.product.supplierinfo", "template_id")

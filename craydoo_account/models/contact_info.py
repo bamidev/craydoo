@@ -1,3 +1,8 @@
+"""Contact info extension: resolving a `cd.account.address` for a contact.
+
+TODO: improve this docstring.
+"""
+
 from odoo import models
 
 ADDRESS_FIELD_NAMES = [
@@ -12,6 +17,11 @@ ADDRESS_FIELD_NAMES = [
 
 
 class ContactInfo(models.Model):
+    """Adds `get_address` to `cd.contact.info`.
+
+    TODO: improve this docstring.
+    """
+
     _inherit = "cd.contact.info"
 
     def get_address(self):
@@ -32,8 +42,8 @@ class ContactInfo(models.Model):
         # last name, while `display_name` is the full "Mr. John van Doe"
         # composed from salutation/first_name/infix/name.
         vals["name"] = self.display_name
-        Address = self.env["cd.account.address"].sudo()
-        address = Address.search(
+        address_model = self.env["cd.account.address"].sudo()
+        address = address_model.search(
             [(field, "=", value) for field, value in vals.items()], limit=1
         )
-        return address or Address.create({**vals, "source_id": self.id})
+        return address or address_model.create({**vals, "source_id": self.id})

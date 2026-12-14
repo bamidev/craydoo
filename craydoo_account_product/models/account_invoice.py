@@ -1,7 +1,17 @@
+"""Invoice line account resolution from product/category.
+
+TODO: improve this docstring.
+"""
+
 from odoo import fields, models
 
 
 class AccountInvoiceLine(models.Model):
+    """Adds product-based account resolution to `cd.account.invoice.line`.
+
+    TODO: improve this docstring.
+    """
+
     _inherit = "cd.account.invoice.line"
 
     product_id = fields.Many2one("cd.product.variant")
