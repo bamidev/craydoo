@@ -2,4 +2,9 @@
 load-plugins=pylint_odoo
 
 [MESSAGES CONTROL]
-disable=W0223,C8101,C8106
+disable=abstract-method,
+        manifest-required-author,	# Requires the OCA as an author
+        manifest-version-format,	# pylint_odoo doesn't support 20.0 yet it seems
+        protected-access,
+        no-member,
+        attribute-defined-outside-init
