@@ -1,6 +1,6 @@
 """Journals - named, typed groupings of transfers within a ledger."""
 
-from odoo import api, fields, models
+from odoo import fields, models
 
 
 class AccountJournal(models.Model):
@@ -33,20 +33,15 @@ class AccountJournal(models.Model):
 
 class AccountJournalEntry(models.Model):
     """A journal document - the first `cd.account.transfer` of a linked
-    chain (`transfer_id`), together with the rest of that chain
-    (`line_ids`, related to `transfer_id.linked_ids`).
+    chain (`first_transfer_id`), together with the rest of that chain
+    (`line_ids`, related to `first_transfer_id.linked_ids`).
     """
 
     _name = "cd.account.journal.entry"
     _description = "Journal Entry"
 
     journal_id = fields.Many2one("cd.account.journal", required=True, readonly=True)
-    transfer_id = fields.Many2one("cd.account.transfer", required=True, readonly=True)
-    line_ids = fields.Many2many("cd.account.transfer", related="transfer_id.linked_ids")
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        entries = super().create(vals_list)
-        for entry in entries:
-            (entry.transfer_id | entry.transfer_id.linked_ids)._compute_entry_id()
-        return entries
+    first_transfer_id = fields.Many2one("cd.account.transfer", readonly=True)
+    line_ids = fields.Many2many(
+        "cd.account.transfer", related="first_transfer_id.linked_ids"
+    )

@@ -6,8 +6,11 @@ TODO: improve this docstring.
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
+from .account_invoice import INVOICE_TYPES
+
 INVOICE_FIELD_NAMES = [
     "name",
+    "invoice_type",
     "language_id",
     "date",
     "due_date",
@@ -34,6 +37,7 @@ class AccountInvoiceDraft(models.Model):
     billing_contact_id = fields.Many2one(
         "cd.contact.info", required=True, string="Billed to"
     )
+    invoice_type = fields.Selection(INVOICE_TYPES, required=True)
 
     debit_account_id = fields.Many2one(
         "cd.account.account",
@@ -42,6 +46,11 @@ class AccountInvoiceDraft(models.Model):
     credit_account_id = fields.Many2one(
         "cd.account.account",
         default=lambda self: self._default_account("default_income_account_id"),
+    )
+    journal_id = fields.Many2one(
+        "cd.account.journal",
+        required=True,
+        default=lambda self: self._default_journal(),
     )
 
     @api.model
@@ -55,6 +64,20 @@ class AccountInvoiceDraft(models.Model):
             .get_int(f"craydoo_account.{field}", 0)
         )
         return self.env["cd.account.account"].browse(param)
+
+    @api.model
+    def _default_journal(self):
+        """The first journal found matching this draft's invoice type,
+        on the current company's ledger.
+        """
+        invoice_type = self.env.context.get("default_invoice_type")
+        return self.env["cd.account.journal"].search(
+            [
+                ("ledger_id", "=", self.env.company.account_ledger_id.id),
+                ("type", "=", invoice_type),
+            ],
+            limit=1,
+        )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -188,6 +211,11 @@ class AccountInvoiceDraft(models.Model):
                         )
                     )
 
+            entry = self.env["cd.account.journal.entry"].create(
+                {"journal_id": draft.journal_id.id}
+            )
+
+            first_transfer = None
             last_transfer = None
             for account, amount in legs:
                 transfer_draft = self.env["cd.account.transfer.draft"].create(
@@ -203,9 +231,13 @@ class AccountInvoiceDraft(models.Model):
                             last_transfer.id if last_transfer else False
                         ),
                         "billing_contact_id": draft.billing_contact_id.id,
+                        "entry_id": entry.id,
                     }
                 )
                 last_transfer = transfer_draft.action_post()
+                first_transfer = first_transfer or last_transfer
+
+            entry.first_transfer_id = first_transfer.id
 
             invoice.transfer_id = last_transfer.id
             invoice.date = last_transfer.date

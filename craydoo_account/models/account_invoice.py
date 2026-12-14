@@ -10,6 +10,11 @@ from odoo.tools.sql import create_index
 from ..fields import PartitionedMany2one, UInteger
 from ..partition import PARTITIONED_TABLES, ensure_year_partitions
 
+INVOICE_TYPES = [
+    ("sale", "Sale"),
+    ("purchase", "Purchase"),
+]
+
 
 class AccountInvoice(models.Model):
     """An invoice"""
@@ -20,6 +25,7 @@ class AccountInvoice(models.Model):
     _order = "date desc, name desc"
 
     name = fields.Char(required=True, copy=False, default="/")
+    invoice_type = fields.Selection(INVOICE_TYPES, required=True)
     active = fields.Boolean(default=True)
     locked = fields.Boolean(default=False, copy=False, index=True)
 

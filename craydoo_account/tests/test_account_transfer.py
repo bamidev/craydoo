@@ -28,6 +28,12 @@ class TestAccountTransfer(TransactionCase):
             ]
         )
         cls.ledger = ledger
+        journal = cls.env["cd.account.journal"].create(
+            {"name": "Test Journal", "code": "TJ", "ledger_id": ledger.id}
+        )
+        cls.entry = cls.env["cd.account.journal.entry"].create(
+            {"journal_id": journal.id}
+        )
 
     def _post(
         self, debit_account, credit_account, amount, date, backward_link_id=None
@@ -40,6 +46,7 @@ class TestAccountTransfer(TransactionCase):
                 "debit_account_id": debit_account.id,
                 "credit_account_id": credit_account.id,
                 "backward_link_id": backward_link_id.id if backward_link_id else False,
+                "entry_id": self.entry.id,
             }
         )
         self.env["cd.account.transfer.posted"].create(

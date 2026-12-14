@@ -41,18 +41,31 @@ class TestAccountReconcile(TransactionCase):
             }
         )
         cls.ledger = ledger
+        journal = cls.env["cd.account.journal"].create(
+            {"name": "Test Journal", "code": "TJ", "ledger_id": ledger.id}
+        )
+        cls.entry = cls.env["cd.account.journal.entry"].create(
+            {"journal_id": journal.id}
+        )
 
     def _post(self, debit_account, credit_account, amount):
-        return self.env["cd.account.transfer"].create(
+        transfer = self.env["cd.account.transfer"].create(
             {
                 "date": "2020-01-01",
                 "ledger_id": self.ledger.id,
                 "type": "invoice",
-                "amount": amount,
                 "debit_account_id": debit_account.id,
                 "credit_account_id": credit_account.id,
+                "entry_id": self.entry.id,
             }
         )
+        self.env["cd.account.transfer.posted"].create(
+            {
+                "transfer_id": transfer.id,
+                "amount": amount,
+            }
+        )
+        return transfer
 
     def test_part_requires_allow_reconciles(self):
         """Creating a part on an account that doesn't allow reconciliation

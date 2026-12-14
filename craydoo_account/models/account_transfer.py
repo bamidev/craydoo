@@ -23,6 +23,7 @@ TRANSFER_IMMUTABLE_COLUMNS = [
     "credit_account_id",
     "billing_contact_id",
     "backward_link_id",
+    "entry_id",
 ]
 TRANSFER_POSTED_IMMUTABLE_COLUMNS = ["transfer_id", "amount"]
 
@@ -121,7 +122,7 @@ class AccountTransfer(models.Model):
     )
     linked_ids = fields.Many2many("cd.account.transfer", compute="_compute_linked_ids")
     entry_id = fields.Many2one(
-        "cd.account.journal.entry", compute="_compute_entry_id", store=True
+        "cd.account.journal.entry", required=True, readonly=True, ondelete="restrict"
     )
 
     posted_id = fields.One2many("cd.account.transfer.posted", "transfer_id")
@@ -199,21 +200,6 @@ class AccountTransfer(models.Model):
                 cur = cur.forward_link_ids
 
             transfer.linked_ids = linked
-
-    @api.depends("backward_link_id.entry_id")
-    def _compute_entry_id(self):
-        """The `cd.account.journal.entry` this transfer is part of, found
-        by walking back to the first transfer of its chain (the one
-        without a `backward_link_id`) and looking up the entry created
-        for it.
-        """
-        for transfer in self:
-            root = transfer
-            while root.backward_link_id:
-                root = root.backward_link_id
-            transfer.entry_id = self.env["cd.account.journal.entry"].search(
-                [("transfer_id", "=", root.id)], limit=1
-            )
 
     @api.depends(
         "posted_id.amount",
@@ -412,6 +398,7 @@ class AccountTransferDraft(
     )
     billing_contact_id = fields.Many2one("cd.contact.info", index=True)
     backward_link_id = fields.Many2one("cd.account.transfer")
+    entry_id = fields.Many2one("cd.account.journal.entry", required=True)
 
     amount = UInteger(required=True)
     currency_id = fields.Many2one("res.currency", required=True)
@@ -447,6 +434,7 @@ class AccountTransferDraft(
                     "credit_account_id": draft.credit_account_id.id,
                     "billing_contact_id": draft.billing_contact_id.id,
                     "backward_link_id": draft.backward_link_id.id,
+                    "entry_id": draft.entry_id.id,
                 }
             )
             same_currency = draft.currency_id == draft.ledger_id.currency_id
