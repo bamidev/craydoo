@@ -1,4 +1,4 @@
-from odoo import Command, fields, models
+from odoo import Command, fields, models  # pylint: disable=no-name-in-module
 from odoo.exceptions import UserError
 
 

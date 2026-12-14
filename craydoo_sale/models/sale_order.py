@@ -3,7 +3,7 @@
 TODO: improve this docstring.
 """
 
-from odoo import Command, api, fields, models
+from odoo import Command, api, fields, models  # pylint: disable=no-name-in-module
 from odoo.exceptions import UserError
 from odoo.tools.sql import create_index
 

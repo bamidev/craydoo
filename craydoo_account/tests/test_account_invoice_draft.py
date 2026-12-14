@@ -1,4 +1,4 @@
-from odoo import Command
+from odoo import Command  # pylint: disable=no-name-in-module
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
