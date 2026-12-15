@@ -1,6 +1,8 @@
 id,name,model_id,group_id/id,operation,domain
 access_cd_contact_info_user,cd.contact.info.user,cd.contact.info,base.group_user,r,
 access_cd_contact_info_editor,cd.contact.info.editor,cd.contact.info,group_contact_editor,crud,
+access_cd_contact_partner_user,cd.contact.partner.user,cd.contact.partner,base.group_user,r,
+access_cd_contact_partner_editor,cd.contact.partner.editor,cd.contact.partner,group_contact_editor,crud,
 access_cd_contact_person_user,cd.contact.person.user,cd.contact.person,base.group_user,r,
 access_cd_contact_person_editor,cd.contact.person.editor,cd.contact.person,group_contact_editor,crud,
 access_cd_contact_company_user,cd.contact.company.user,cd.contact.company,base.group_user,r,

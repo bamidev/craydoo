@@ -9,7 +9,7 @@
                 </header>
                 <sheet>
                     <group>
-                        <field name="billing_contact_id" />
+                        <field name="billing_partner_id" />
                         <field name="language_id" />
                         <field name="due_date" />
                         <field name="currency_id" />
@@ -25,6 +25,7 @@
                                     <field name="name" />
                                     <field name="quantity" />
                                     <field name="amount_unit_currency" />
+                                    <field name="account_id" />
                                     <field
                     name="tax_ids"
                     widget="many2many_tags"
@@ -39,12 +40,6 @@
                   />
                                 </list>
                             </field>
-                        </page>
-                        <page string="Accounting">
-                            <group>
-                                <field name="debit_account_id" />
-                                <field name="credit_account_id" />
-                            </group>
                         </page>
                     </notebook>
                     <group class="oe_subtotal_footer">
@@ -111,6 +106,7 @@
                                     <field name="name" />
                                     <field name="quantity" />
                                     <field name="amount_unit_currency" />
+                                    <field name="account_id" />
                                     <field
                     name="tax_ids"
                     widget="many2many_tags"
@@ -146,7 +142,7 @@
             <list>
                 <field name="currency_id" column_invisible="1" />
                 <field name="name" />
-                <field name="billing_contact_id" />
+                <field name="billing_partner_id" />
                 <field name="date" />
                 <field name="amount_total_currency" />
             </list>

@@ -163,6 +163,14 @@ class AccountInvoiceLine(models.Model):
     amount_unit = UInteger(required=True, default=0)
     tax_ids = fields.Many2many("cd.account.tax")
     currency_id = fields.Many2one(related="invoice_id.currency_id")
+    account_id = fields.Many2one(
+        "cd.account.account",
+        compute="_compute_account_id",
+        store=True,
+        readonly=False,
+        required=True,
+        precompute=True,
+    )
 
     locked = fields.Boolean(related="invoice_id.locked", store=True)
 
@@ -199,6 +207,10 @@ class AccountInvoiceLine(models.Model):
         "FOREIGN KEY (invoice_id, date) REFERENCES cd_account_invoice (id, date) ON DELETE CASCADE"
     )
 
+    def _compute_account_id(self):
+        for line in self:
+            line.account_id = line.get_default_account_id()
+
     @api.depends(
         "amount_unit", "amount_revenue", "amount_tax", "amount_total", "currency_id"
     )
@@ -220,13 +232,26 @@ class AccountInvoiceLine(models.Model):
             line.amount_tax = tax_amount
             line.amount_revenue = total_amount - tax_amount
 
+    def _conditional_add_to_compute(self, fname, condition):
+        """Re-adds `self` to be recomputed for `fname` wherever `condition`
+        holds - lets a field stay a plain user-editable value most of the
+        time, while still being recomputed when something it's supposed
+        to default from (e.g. `product_id`) changes.
+        """
+        field = self._fields[fname]
+        to_reset = self.filtered(
+            lambda line: condition(line) and not self.env.is_protected(field, line)
+        )
+        to_reset.invalidate_recordset([fname])
+        self.env.add_to_compute(field, to_reset)
+
     def get_default_account_id(self):
-        """The account this line's revenue should post to - hook point,
-        overridden by `craydoo_account_product` to resolve it from the
-        line's product once that module is installed. No such default
-        exists at this level, so this is always empty here, leaving the
-        caller (`cd.account.invoice.draft._revenue_legs`) to fall back to
-        the invoice's manually configured `credit_account_id`.
+        """The default `_compute_account_id` fills `account_id` with -
+        hook point, overridden by `craydoo_account_product` to resolve it
+        from the line's product once that module is installed. No such
+        default exists at this level, so this is always empty here,
+        leaving `account_id` for the user to fill in manually (it's
+        required, but still a plain editable field).
         """
         self.ensure_one()
         return self.env["cd.account.account"]

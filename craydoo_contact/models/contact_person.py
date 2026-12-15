@@ -16,8 +16,12 @@ class ContactPerson(models.Model):
     _name = "cd.contact.person"
     _description = "Person"
     _inherit = ["cd.contact.mixin"]
+    _inherits = {"cd.contact.partner": "partner_id"}
     _order = "name, first_name"
 
+    partner_id = fields.Many2one(
+        "cd.contact.partner", required=True, ondelete="cascade", copy=False
+    )
     first_name = fields.Char()
     function = fields.Char(string="Job Position")
     infix = fields.Char()

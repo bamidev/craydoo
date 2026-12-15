@@ -22,7 +22,7 @@
             /></h1>
                     <group>
                         <field
-              name="customer_contact_id"
+              name="customer_partner_id"
               readonly="state == 'done'"
             />
                         <field name="date" readonly="state == 'done'" />
@@ -40,6 +40,7 @@
                                     <field name="name" />
                                     <field name="quantity" />
                                     <field name="amount_unit_currency" />
+                                    <field name="account_id" />
                                     <field
                     name="tax_ids"
                     widget="many2many_tags"
@@ -59,10 +60,6 @@
                             <group>
                                 <field
                   name="income_account_id"
-                  readonly="state == 'done'"
-                />
-                                <field
-                  name="receivable_account_id"
                   readonly="state == 'done'"
                 />
                             </group>
@@ -101,7 +98,7 @@
                 </header>
                 <field name="currency_id" column_invisible="1" />
                 <field name="name" />
-                <field name="customer_contact_id" />
+                <field name="customer_partner_id" />
                 <field name="date" />
                 <field name="amount_total_currency" />
             </list>
@@ -115,7 +112,7 @@
             <form create="false" edit="false">
                 <sheet>
                     <group>
-                        <field name="customer_contact_id" />
+                        <field name="customer_partner_id" />
                         <field name="date" />
                         <field name="currency_id" />
                         <field name="invoice_id" />
@@ -132,6 +129,7 @@
                                     <field name="name" />
                                     <field name="quantity" />
                                     <field name="amount_unit_currency" />
+                                    <field name="account_id" />
                                     <field
                     name="tax_ids"
                     widget="many2many_tags"
@@ -166,7 +164,7 @@
             <list>
                 <field name="currency_id" column_invisible="1" />
                 <field name="name" />
-                <field name="customer_contact_id" />
+                <field name="customer_partner_id" />
                 <field name="date" />
                 <field name="amount_total_currency" />
                 <field name="state" />

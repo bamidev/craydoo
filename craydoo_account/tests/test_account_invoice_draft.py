@@ -18,7 +18,6 @@ class TestAccountInvoiceDraft(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.contact = cls.env["cd.contact.person"].create({"name": "Jane Doe"})
         cls.ledger = cls.env["cd.account.ledger"].create({"name": "Test Ledger"})
         cls.debit_account = cls.env["cd.account.account"].create(
             {
@@ -34,12 +33,16 @@ class TestAccountInvoiceDraft(TransactionCase):
                 "ledger_id": cls.ledger.id,
             }
         )
+        cls.contact = cls.env["cd.contact.person"].create(
+            {"name": "Jane Doe", "receivable_account_id": cls.debit_account.id}
+        )
 
     def test_create_auto_creates_invoice(self):
         """Creating a draft without an explicit invoice auto-creates one."""
         draft = self.env["cd.account.invoice.draft"].create(
             {
-                "billing_contact_id": self.contact.contact_info_id.id,
+                "invoice_type": "sale",
+                "billing_partner_id": self.contact.partner_id.id,
             }
         )
         self.assertTrue(draft.invoice_id)
@@ -50,22 +53,25 @@ class TestAccountInvoiceDraft(TransactionCase):
         """
         address = self.env["cd.account.address"].create({"name": "Jane Doe"})
         invoice = self.env["cd.account.invoice"].create(
-            {"billing_address_id": address.id}
+            {"invoice_type": "sale", "billing_address_id": address.id}
         )
         draft = self.env["cd.account.invoice.draft"].create(
             {
                 "invoice_id": invoice.id,
-                "billing_contact_id": self.contact.contact_info_id.id,
+                "invoice_type": "sale",
+                "billing_partner_id": self.contact.partner_id.id,
             }
         )
         self.assertEqual(draft.invoice_id, invoice)
-        self.assertEqual(draft.billing_contact_id, self.contact.contact_info_id)
+        self.assertEqual(draft.billing_partner_id, self.contact.partner_id)
 
     def test_action_post_requires_accounts(self):
-        """Posting without debit/credit accounts configured raises."""
+        """Posting without a receivable account configured raises."""
+        contact = self.env["cd.contact.person"].create({"name": "No Accounts"})
         draft = self.env["cd.account.invoice.draft"].create(
             {
-                "billing_contact_id": self.contact.contact_info_id.id,
+                "invoice_type": "sale",
+                "billing_partner_id": contact.partner_id.id,
             }
         )
         with self.assertRaises(UserError):
@@ -75,7 +81,8 @@ class TestAccountInvoiceDraft(TransactionCase):
         """Posting a draft whose invoice is already locked raises."""
         draft = self.env["cd.account.invoice.draft"].create(
             {
-                "billing_contact_id": self.contact.contact_info_id.id,
+                "invoice_type": "sale",
+                "billing_partner_id": self.contact.partner_id.id,
             }
         )
         draft.invoice_id.locked = True
@@ -88,11 +95,16 @@ class TestAccountInvoiceDraft(TransactionCase):
         """
         draft = self.env["cd.account.invoice.draft"].create(
             {
-                "billing_contact_id": self.contact.contact_info_id.id,
-                "debit_account_id": self.debit_account.id,
-                "credit_account_id": self.credit_account.id,
+                "invoice_type": "sale",
+                "billing_partner_id": self.contact.partner_id.id,
                 "invoice_line_ids": [
-                    Command.create({"name": "Line", "amount_unit_currency": 10.0})
+                    Command.create(
+                        {
+                            "name": "Line",
+                            "amount_unit_currency": 10.0,
+                            "account_id": self.credit_account.id,
+                        }
+                    )
                 ],
             }
         )
@@ -138,14 +150,14 @@ class TestAccountInvoiceDraft(TransactionCase):
         )
         draft = self.env["cd.account.invoice.draft"].create(
             {
-                "billing_contact_id": self.contact.contact_info_id.id,
-                "debit_account_id": self.debit_account.id,
-                "credit_account_id": self.credit_account.id,
+                "invoice_type": "sale",
+                "billing_partner_id": self.contact.partner_id.id,
                 "invoice_line_ids": [
                     Command.create(
                         {
                             "name": "Line",
                             "amount_unit_currency": 100.0,
+                            "account_id": self.credit_account.id,
                             "tax_ids": [Command.link(tax.id)],
                         }
                     )
@@ -181,14 +193,14 @@ class TestAccountInvoiceDraft(TransactionCase):
         )
         draft = self.env["cd.account.invoice.draft"].create(
             {
-                "billing_contact_id": self.contact.contact_info_id.id,
-                "debit_account_id": self.debit_account.id,
-                "credit_account_id": self.credit_account.id,
+                "invoice_type": "sale",
+                "billing_partner_id": self.contact.partner_id.id,
                 "invoice_line_ids": [
                     Command.create(
                         {
                             "name": "Line",
                             "amount_unit_currency": 100.0,
+                            "account_id": self.credit_account.id,
                             "tax_ids": [Command.link(tax.id)],
                         }
                     )

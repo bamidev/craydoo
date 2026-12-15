@@ -34,59 +34,44 @@ class AccountInvoiceDraft(models.Model):
     invoice_id = fields.Many2one(
         "cd.account.invoice", required=True, ondelete="cascade", copy=False
     )
-    billing_contact_id = fields.Many2one(
-        "cd.contact.info", required=True, string="Billed to"
+    billing_partner_id = fields.Many2one(
+        "cd.contact.partner", required=True, string="Billing to"
     )
     invoice_type = fields.Selection(INVOICE_TYPES, required=True)
 
-    debit_account_id = fields.Many2one(
-        "cd.account.account",
-        default=lambda self: self._default_account("default_receivable_account_id"),
-    )
-    credit_account_id = fields.Many2one(
-        "cd.account.account",
-        default=lambda self: self._default_account("default_income_account_id"),
-    )
     journal_id = fields.Many2one(
         "cd.account.journal",
         required=True,
-        default=lambda self: self._default_journal(),
+        compute="_compute_journal_id",
+        store=True,
+        readonly=False,
+        precompute=True,
     )
 
-    @api.model
-    def _default_account(self, field):
-        account = self.env.company[field]
-        if account:
-            return account
-        param = (
-            self.env["ir.config_parameter"]
-            .sudo()
-            .get_int(f"craydoo_account.{field}", 0)
-        )
-        return self.env["cd.account.account"].browse(param)
-
-    @api.model
-    def _default_journal(self):
-        """The first journal found matching this draft's invoice type,
-        on the current company's ledger.
+    @api.depends("invoice_type", "company_id")
+    def _compute_journal_id(self):
+        """The first journal matching this draft's own `invoice_type`, on
+        its own `company_id`'s ledger - a plain default a user can still
+        override, same as `journal_id`'s own `readonly=False`.
         """
-        invoice_type = self.env.context.get("default_invoice_type")
-        return self.env["cd.account.journal"].search(
-            [
-                ("ledger_id", "=", self.env.company.account_ledger_id.id),
-                ("type", "=", invoice_type),
-            ],
-            limit=1,
-        )
+        for draft in self:
+            draft.journal_id = self.env["cd.account.journal"].search(
+                [
+                    ("ledger_id", "=", draft.company_id.account_ledger_id.id),
+                    ("type", "=", draft.invoice_type),
+                ],
+                limit=1,
+            )
 
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
             if not vals.get("invoice_id"):
                 invoice_vals = {f: vals[f] for f in INVOICE_FIELD_NAMES if f in vals}
-                contact = self.env["cd.contact.info"].browse(
-                    vals.get("billing_contact_id")
+                partner = self.env["cd.contact.partner"].browse(
+                    vals.get("billing_partner_id")
                 )
+                contact = partner.contact_info_id
                 invoice_vals["billing_address_id"] = contact.get_address().id
                 invoice_vals.setdefault("language_id", contact.primary_language_id.id)
                 vals["invoice_id"] = (
@@ -133,39 +118,29 @@ class AccountInvoiceDraft(models.Model):
                 legs.append((allocation.account_id, portion))
         return legs
 
-    def _revenue_legs(self, invoice, revenue_amount, fallback_account):
+    def _revenue_legs(self, invoice, revenue_amount):
         """`(account, amount)` pairs (amount in minor currency units) for
         `invoice`'s pre-tax revenue (`revenue_amount`), split across its
-        lines by the account each one resolves via
-        `cd.account.invoice.line.get_default_account_id` (falling back
-        to `fallback_account` when a line doesn't resolve one), then
-        grouped - so e.g. two lines resolving to the same account end up
-        as one leg, not two. The last line absorbs whatever's left of
-        `revenue_amount` after the others, so the legs always sum to
-        exactly `revenue_amount` (a line's own `amount_revenue` can drift
-        from that by a cent or two, since tax is rounded per-tax for
-        `_tax_legs` but per-line there).
+        lines by each one's own `account_id`, then grouped - so e.g. two
+        lines resolving to the same account end up as one leg, not two.
+        The last line absorbs whatever's left of `revenue_amount` after
+        the others, so the legs always sum to exactly `revenue_amount` (a
+        line's own `amount_revenue` can drift from that by a cent or two,
+        since tax is rounded per-tax for `_tax_legs` but per-line there).
         """
         lines = invoice.invoice_line_ids
         totals = {}
         allocated = 0
         for i, line in enumerate(lines):
-            account = line.get_default_account_id() or fallback_account
-            if not account:
-                raise UserError(
-                    self.env._(
-                        "%(line)s has no account configured to post to.", line=line.name
-                    )
-                )
             if i == len(lines) - 1:
                 portion = revenue_amount - allocated
             else:
                 portion = line.amount_revenue
             allocated += portion
-            totals[account] = totals.get(account, 0) + portion
+            totals[line.account_id] = totals.get(line.account_id, 0) + portion
         return list(totals.items())
 
-    def _legs(self, invoice, debit_account, credit_account, ledger):
+    def _legs(self, invoice, debit_account, ledger):
         """`(account, amount)` pairs (amount in minor currency units) for
         `invoice`, split across tax/revenue accounts - raises if any of
         them doesn't belong to `ledger`, same ledger as `debit_account`.
@@ -174,7 +149,7 @@ class AccountInvoiceDraft(models.Model):
         revenue_amount = invoice.amount_total - sum(
             amount for _account, amount in tax_legs
         )
-        revenue_legs = self._revenue_legs(invoice, revenue_amount, credit_account)
+        revenue_legs = self._revenue_legs(invoice, revenue_amount)
 
         legs = revenue_legs + tax_legs
         for account, _amount in legs:
@@ -188,6 +163,18 @@ class AccountInvoiceDraft(models.Model):
                 )
         return legs
 
+    def _debit_account(self, invoice, partner):
+        """The receivable (sale) or payable (purchase) account to post
+        `invoice` to, from `partner`'s own configured account, falling
+        back to the company's default for that invoice type.
+        """
+        if invoice.invoice_type == "sale":
+            return (
+                partner.receivable_account_id
+                or self.env.company.default_receivable_account_id
+            )
+        return partner.payable_account_id or self.env.company.default_payable_account_id
+
     def action_post(self):
         """Posts every draft in `self`: creates its `cd.account.invoice`
         transfer legs (split across tax/revenue accounts), locks the
@@ -199,25 +186,26 @@ class AccountInvoiceDraft(models.Model):
             if draft.invoice_id.locked:
                 raise UserError(self.env._("This invoice is already posted."))
 
-            debit_account = draft.debit_account_id
-            credit_account = draft.credit_account_id
-            if not debit_account or not credit_account:
+            invoice = draft.invoice_id
+            partner = draft.billing_partner_id
+            debit_account = self._debit_account(invoice, partner)
+            if not debit_account:
                 raise UserError(
                     self.env._(
-                        "No debit/credit account configured for this invoice, its "
-                        "company, or the Accounting settings."
+                        "No receivable/payable account configured for "
+                        "%(partner)s or the company.",
+                        partner=partner.display_name,
                     )
                 )
             ledger = debit_account.ledger_id
 
-            invoice = draft.invoice_id
-            invoice.billing_address_id = draft.billing_contact_id.get_address()
+            invoice.billing_address_id = partner.contact_info_id.get_address()
             if invoice.name == "/":
                 invoice.name = (
                     self.env["ir.sequence"].next_by_code("cd.account.invoice") or "/"
                 )
 
-            legs = self._legs(invoice, debit_account, credit_account, ledger)
+            legs = self._legs(invoice, debit_account, ledger)
 
             entry = self.env["cd.account.journal.entry"].create(
                 {"journal_id": draft.journal_id.id}
@@ -227,7 +215,7 @@ class AccountInvoiceDraft(models.Model):
                 ledger,
                 invoice.currency_id,
                 debit_account,
-                draft.billing_contact_id,
+                partner.contact_info_id,
                 legs,
             )
 

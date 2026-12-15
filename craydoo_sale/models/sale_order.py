@@ -24,8 +24,8 @@ class SaleOrder(models.Model):
     _order = "date desc, name desc"
 
     name = fields.Char(required=True, copy=False)
-    customer_contact_id = fields.Many2one(
-        "cd.contact.info", required=True, string="Customer"
+    customer_partner_id = fields.Many2one(
+        "cd.contact.partner", required=True, string="Customer"
     )
     date = fields.Date(required=True, default=fields.Date.context_today)
     currency_id = fields.Many2one(
@@ -43,10 +43,6 @@ class SaleOrder(models.Model):
     income_account_id = fields.Many2one(
         "cd.account.account",
         default=lambda self: self.env.company.default_income_account_id,
-    )
-    receivable_account_id = fields.Many2one(
-        "cd.account.account",
-        default=lambda self: self.env.company.default_receivable_account_id,
     )
 
     def init(self):
@@ -66,9 +62,9 @@ class SaleOrderDraft(models.Model):
     that model itself doesn't carry: `state` and `action_confirm` live
     here. Confirming assembles a `cd.account.invoice.draft` from this
     order's lines and posts it, crediting an income account per line
-    (falling back to `income_account_id`) and debiting
-    `receivable_account_id`. All of the actual ledger-posting/
-    tax-splitting logic lives on that draft; this only builds it.
+    (each line's own `account_id`, falling back to `income_account_id`).
+    All of the actual ledger-posting/tax-splitting/receivable-resolving
+    logic lives on that draft; this only builds it.
     """
 
     _name = "cd.sale.order.draft"
@@ -106,23 +102,21 @@ class SaleOrderDraft(models.Model):
                 raise UserError(self.env._("This sale order has no lines."))
 
             income_account = draft.income_account_id
-            receivable_account = draft.receivable_account_id
-            if not income_account or not receivable_account:
+            if not income_account:
                 raise UserError(
                     self.env._(
-                        "No income/receivable account configured for this sale order, its "
+                        "No income account configured for this sale order, its "
                         "company, or the Sales settings."
                     )
                 )
 
             invoice_draft = self.env["cd.account.invoice.draft"].create(
                 {
-                    "billing_contact_id": draft.customer_contact_id.id,
+                    "invoice_type": "sale",
+                    "billing_partner_id": draft.customer_partner_id.id,
                     "date": draft.date,
                     "currency_id": draft.currency_id.id,
                     "company_id": draft.company_id.id,
-                    "debit_account_id": receivable_account.id,
-                    "credit_account_id": income_account.id,
                     "invoice_line_ids": [
                         Command.create(
                             {
@@ -130,6 +124,7 @@ class SaleOrderDraft(models.Model):
                                 "product_id": line.product_id.id,
                                 "quantity": line.quantity,
                                 "amount_unit": line.amount_unit,
+                                "account_id": (line.account_id or income_account).id,
                                 "tax_ids": [Command.set(line.tax_ids.ids)],
                             }
                         )
@@ -159,4 +154,5 @@ class SaleOrderLine(models.Model):
     name = fields.Char()
     product_id = fields.Many2one("cd.product.variant")
     quantity = fields.Integer(default=1)
+    account_id = fields.Many2one("cd.account.account")
     currency_id = fields.Many2one(related="order_id.currency_id")
