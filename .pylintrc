@@ -11,3 +11,6 @@ disable=abstract-method,
         assignment-from-no-return,	# Conflicts with pylint_odoo's own missing-return check on methods
         no-name-in-module,	# False positives on odoo.addons.* absolute imports
         import-error	# False positives on odoo.addons.* absolute imports
+
+[SIMILARITIES]
+min-similarity-lines=8
