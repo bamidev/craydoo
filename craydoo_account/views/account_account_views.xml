@@ -11,6 +11,13 @@
           string="My Company's Ledger"
           domain="[('ledger_id.company_ids', 'in', allowed_company_ids)]"
         />
+                <group name="groupby">
+                    <filter
+            name="account_type_groupby"
+            string="Account Type"
+            context="{'group_by': 'account_type'}"
+          />
+                </group>
             </search>
         </field>
     </record>
@@ -22,6 +29,7 @@
             <list>
                 <field name="name" />
                 <field name="code" />
+                <field name="account_type" optional="show" />
                 <field name="ledger_id" optional="hide" />
             </list>
         </field>
@@ -37,6 +45,7 @@
                         <field name="name" />
                         <field name="ledger_id" readonly="id" />
                         <field name="code" readonly="id" />
+                        <field name="account_type" />
                         <field name="allow_reconciles" />
                     </group>
                 </sheet>

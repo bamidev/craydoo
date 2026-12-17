@@ -7,6 +7,14 @@ from odoo import api, fields, models
 
 from ..fields import UBigInteger
 
+ACCOUNT_TYPES = [
+    ("asset", "Asset"),
+    ("liability", "Liability"),
+    ("equity", "Equity"),
+    ("income", "Income"),
+    ("expense", "Expense"),
+]
+
 
 class AccountAccount(models.Model):
     """An accounting account.
@@ -33,6 +41,12 @@ class AccountAccount(models.Model):
         default=lambda self: self.env.ref(
             "craydoo_account.account_ledger_main", raise_if_not_found=False
         ),
+    )
+    account_type = fields.Selection(
+        ACCOUNT_TYPES,
+        help="Balance sheet (asset/liability/equity) vs. profit-and-loss "
+        "(income/expense) classification, used by reports. Left empty, an "
+        "account is left out of any report grouping that relies on it.",
     )
     allow_reconciles = fields.Boolean(default=False)
 

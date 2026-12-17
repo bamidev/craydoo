@@ -25,7 +25,10 @@ TRANSFER_IMMUTABLE_COLUMNS = [
     "backward_link_id",
     "entry_id",
 ]
-TRANSFER_POSTED_IMMUTABLE_COLUMNS = ["transfer_id", "amount"]
+# Every real column of cd.account.transfer.posted except tax_tag_ids, which
+# isn't one - it lives in a separate M2M relation table, so it's left out
+# here and stays freely writable instead (see AccountTransferPosted.write).
+TRANSFER_POSTED_IMMUTABLE_COLUMNS = ["transfer_id", "amount", "amount_currency"]
 
 
 def _immutable_sql(table, immutable_columns):
@@ -267,6 +270,12 @@ class AccountTransferPosted(models.Model):
     amount_currency = fields.Monetary(
         compute="_compute_amount_currency", currency_field="currency_id", store=True
     )
+    tax_tag_ids = fields.Many2many(
+        "cd.account.tax.tag",
+        help="VAT-report boxes this posted amount counts toward - freely "
+        "editable afterwards, unlike every other field here, so a "
+        "mis-tagged box can still be corrected without a correcting entry.",
+    )
 
     def _auto_init(self):
         result = super()._auto_init()
@@ -294,8 +303,10 @@ class AccountTransferPosted(models.Model):
             self.env._("Accounting history cannot be deleted.")
         )
 
-    def write(self, vals):  # pylint: disable=method-required-super
-        raise UserError(self.env._("Accounting history cannot be changed."))
+    def write(self, vals):
+        if set(vals) & set(TRANSFER_POSTED_IMMUTABLE_COLUMNS):
+            raise UserError(self.env._("Accounting history cannot be changed."))
+        return super().write(vals)
 
 
 class AccountTransferPending(models.Model):
