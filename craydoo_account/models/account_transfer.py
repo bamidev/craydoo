@@ -3,7 +3,7 @@
 TODO: improve this docstring.
 """
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models  # pylint: disable=no-name-in-module
 from odoo.exceptions import UserError
 from odoo.tools import SQL
 from odoo.tools.sql import create_index
@@ -45,7 +45,8 @@ def _immutable_sql(table, immutable_columns):
     function = f"{table}_immutable"
     old_row = ", ".join(f"OLD.{column}" for column in immutable_columns)
     new_row = ", ".join(f"NEW.{column}" for column in immutable_columns)
-    return SQL(f"""
+    return SQL(
+        f"""
         CREATE OR REPLACE FUNCTION {function}()
         RETURNS trigger LANGUAGE plpgsql AS $$
         BEGIN
@@ -61,7 +62,8 @@ def _immutable_sql(table, immutable_columns):
         CREATE TRIGGER {function}
             BEFORE UPDATE OR DELETE ON {table}
             FOR EACH ROW EXECUTE FUNCTION {function}();
-    """)
+    """
+    )
 
 
 def _convert_to_ledger_amount(amount, currency, ledger_currency, company):
@@ -116,6 +118,10 @@ class AccountTransfer(models.Model):
         "cd.account.account", required=True, readonly=True, ondelete="restrict"
     )
     billing_contact_id = fields.Many2one("cd.contact.info", readonly=True, index=True)
+    source_model = fields.Char(readonly=True)
+    source_record_id = fields.Many2oneReference(
+        readonly=True, model_field="source_model"
+    )
 
     backward_link_id = fields.Many2one(
         "cd.account.transfer", readonly=True, ondelete="restrict"
@@ -339,6 +345,11 @@ class AccountTransferPending(models.Model):
     )
     posted_id = fields.Many2one("cd.account.transfer.posted", readonly=True, copy=False)
     active = fields.Boolean(compute="_compute_active", store=True)
+    tax_tag_ids = fields.Many2many(
+        "cd.account.tax.tag",
+        help="Carried over from the draft that created this pending amount, "
+        "since cd.account.transfer.posted doesn't exist yet to hold it.",
+    )
 
     def _action_post(self):
         for rec in self:
@@ -348,6 +359,7 @@ class AccountTransferPending(models.Model):
                 {
                     "transfer_id": rec.transfer_id.id,
                     "amount": rec._ledger_amount(),
+                    "tax_tag_ids": [Command.set(rec.tax_tag_ids.ids)],
                 }
             )
             rec.posted_id = posted.id
@@ -408,11 +420,20 @@ class AccountTransferDraft(
         "cd.account.account", required=True, ondelete="restrict"
     )
     billing_contact_id = fields.Many2one("cd.contact.info", index=True)
+    source_model = fields.Char(readonly=True)
+    source_record_id = fields.Many2oneReference(
+        readonly=True, model_field="source_model"
+    )
     backward_link_id = fields.Many2one("cd.account.transfer")
     entry_id = fields.Many2one("cd.account.journal.entry", required=True)
 
     amount = UInteger(required=True)
     currency_id = fields.Many2one("res.currency", required=True)
+    tax_tag_ids = fields.Many2many(
+        "cd.account.tax.tag",
+        help="VAT-report boxes this leg's amount counts toward - carried "
+        "over to whichever of posted/pending ends up holding the amount.",
+    )
 
     def _ledger_amount(self):
         """This draft's amount converted to its ledger's currency at
@@ -444,6 +465,8 @@ class AccountTransferDraft(
                     "debit_account_id": draft.debit_account_id.id,
                     "credit_account_id": draft.credit_account_id.id,
                     "billing_contact_id": draft.billing_contact_id.id,
+                    "source_model": draft.source_model,
+                    "source_record_id": draft.source_record_id,
                     "backward_link_id": draft.backward_link_id.id,
                     "entry_id": draft.entry_id.id,
                 }
@@ -456,6 +479,7 @@ class AccountTransferDraft(
                         "amount": (
                             draft.amount if same_currency else draft._ledger_amount()
                         ),
+                        "tax_tag_ids": [Command.set(draft.tax_tag_ids.ids)],
                     }
                 )
             else:
@@ -464,6 +488,7 @@ class AccountTransferDraft(
                         "transfer_id": transfer.id,
                         "amount": draft.amount,
                         "currency_id": draft.currency_id.id,
+                        "tax_tag_ids": [Command.set(draft.tax_tag_ids.ids)],
                     }
                 )
             transfer_ids.append(transfer.id)

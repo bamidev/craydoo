@@ -4,6 +4,7 @@
         <field name="model">cd.account.reconcile.part</field>
         <field name="arch" type="xml">
             <list create="false" delete="false">
+                <field name="date" />
                 <field name="account_id" />
                 <field name="debit_transfer_id" />
                 <field name="credit_transfer_id" />
@@ -30,6 +31,7 @@
                 <sheet>
                     <field name="part_ids">
                         <list>
+                            <field name="date" />
                             <field name="account_id" />
                             <field name="debit_transfer_id" />
                             <field name="credit_transfer_id" />
@@ -56,6 +58,7 @@
                     <field name="account_id" />
                     <field name="debit_transfer_id" />
                     <field name="credit_transfer_id" />
+                    <field name="date" />
                     <field name="amount" />
                 </group>
                 <footer>

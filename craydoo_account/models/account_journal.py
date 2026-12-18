@@ -1,6 +1,6 @@
 """Journals - named, typed groupings of transfers within a ledger."""
 
-from odoo import fields, models
+from odoo import Command, fields, models  # pylint: disable=no-name-in-module
 
 
 class AccountJournal(models.Model):
@@ -49,15 +49,16 @@ class AccountJournalEntry(models.Model):
     def _create_transfer_chain(
         self, date, ledger, currency, debit_account, billing_contact, legs
     ):  # pylint: disable=too-many-arguments,too-many-positional-arguments
-        """Creates a `cd.account.transfer` for each `(account, amount)` pair
-        in `legs`, chained via `backward_link_id` and all attached to this
-        entry, sets `first_transfer_id` to the chain's root, and returns
-        its last transfer.
+        """Creates a `cd.account.transfer` for each `(account, amount,
+        tag_ids, source)` quadruple in `legs`, chained via
+        `backward_link_id` and all attached to this entry, sets
+        `first_transfer_id` to the chain's root, and returns its last
+        transfer.
         """
         self.ensure_one()
         first_transfer = None
         last_transfer = None
-        for account, amount in legs:
+        for account, amount, tag_ids, source in legs:
             transfer_draft = self.env["cd.account.transfer.draft"].create(
                 {
                     "date": date,
@@ -70,6 +71,9 @@ class AccountJournalEntry(models.Model):
                     "backward_link_id": last_transfer.id if last_transfer else False,
                     "billing_contact_id": billing_contact.id,
                     "entry_id": self.id,
+                    "tax_tag_ids": [Command.set(tag_ids.ids)],
+                    "source_model": source._name if source else False,
+                    "source_record_id": source.id,
                 }
             )
             last_transfer = transfer_draft.action_post()

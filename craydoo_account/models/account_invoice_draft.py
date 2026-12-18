@@ -79,16 +79,20 @@ class AccountInvoiceDraft(models.Model):
                 )
         return super().create(vals_list)
 
-    def _tax_legs(self, invoice):
-        """`(account, amount)` pairs (amount in minor currency units) for
-        every tax used on `invoice`, split across that tax's configured
-        `cd.account.tax.allocation.line`s by `percentage`. The last
-        allocation line of each tax absorbs that tax's own rounding, so
-        the legs for one tax always sum to exactly that tax's amount.
+    def _line_tax_legs(self, line):
+        """`(account, amount, tag_ids)` triples (amount in minor currency
+        units) for `line`'s own tax, split across each tax's configured
+        `cd.account.tax.allocation.line`s by `percentage` - each leg keeps
+        its allocation's own `tag_ids`, for the VAT report to group by
+        later. The last allocation line of each tax absorbs that tax's
+        own rounding, so one line's legs for one tax always sum to
+        exactly that tax's amount on that line.
         """
         legs = []
-        for tax, amount in invoice._tax_breakdown().items():
-            if not amount:
+        base = line.amount_unit * line.quantity
+        for tax in line.tax_ids:
+            tax_amount = tax._compute_amount(base, line.quantity)
+            if not tax_amount:
                 continue
             allocations = tax.invoice_line_ids
             if not allocations:
@@ -100,7 +104,6 @@ class AccountInvoiceDraft(models.Model):
                     )
                 )
 
-            tax_amount = amount
             allocated = 0
             for i, allocation in enumerate(allocations):
                 if not allocation.account_id:
@@ -115,44 +118,30 @@ class AccountInvoiceDraft(models.Model):
                 else:
                     portion = round(tax_amount * allocation.percentage / 100.0)
                 allocated += portion
-                legs.append((allocation.account_id, portion))
+                legs.append((allocation.account_id, portion, allocation.tag_ids))
         return legs
 
-    def _revenue_legs(self, invoice, revenue_amount):
-        """`(account, amount)` pairs (amount in minor currency units) for
-        `invoice`'s pre-tax revenue (`revenue_amount`), split across its
-        lines by each one's own `account_id`, then grouped - so e.g. two
-        lines resolving to the same account end up as one leg, not two.
-        The last line absorbs whatever's left of `revenue_amount` after
-        the others, so the legs always sum to exactly `revenue_amount` (a
-        line's own `amount_revenue` can drift from that by a cent or two,
-        since tax is rounded per-tax for `_tax_legs` but per-line there).
-        """
-        lines = invoice.invoice_line_ids
-        totals = {}
-        allocated = 0
-        for i, line in enumerate(lines):
-            if i == len(lines) - 1:
-                portion = revenue_amount - allocated
-            else:
-                portion = line.amount_revenue
-            allocated += portion
-            totals[line.account_id] = totals.get(line.account_id, 0) + portion
-        return list(totals.items())
-
     def _legs(self, invoice, debit_account, ledger):
-        """`(account, amount)` pairs (amount in minor currency units) for
-        `invoice`, split across tax/revenue accounts - raises if any of
-        them doesn't belong to `ledger`, same ledger as `debit_account`.
+        """`(account, amount, tag_ids, source)` quadruples (amount in
+        minor currency units) for `invoice`, one revenue leg per invoice
+        line plus whatever tax legs that line's own taxes split into -
+        lines are never combined, even when two share an account. Every
+        leg's `source` is the invoice line it came from, revenue or tax
+        alike, so the Aged Partner Balance report can later trace a
+        transfer back to its invoice for a due date. Raises if any
+        resulting account doesn't belong to `ledger`, same ledger as
+        `debit_account`.
         """
-        tax_legs = self._tax_legs(invoice)
-        revenue_amount = invoice.amount_total - sum(
-            amount for _account, amount in tax_legs
-        )
-        revenue_legs = self._revenue_legs(invoice, revenue_amount)
+        no_tags = self.env["cd.account.tax.tag"]
+        legs = []
+        for line in invoice.invoice_line_ids:
+            legs.append((line.account_id, line.amount_revenue, no_tags, line))
+            legs.extend(
+                (account, amount, tag_ids, line)
+                for account, amount, tag_ids in self._line_tax_legs(line)
+            )
 
-        legs = revenue_legs + tax_legs
-        for account, _amount in legs:
+        for account, _amount, _tag_ids, _source in legs:
             if account.ledger_id != ledger:
                 raise UserError(
                     self.env._(

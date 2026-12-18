@@ -103,23 +103,6 @@ class AccountInvoice(models.Model):
                 raise UserError(self.env._("Only unlocked invoices can be archived."))
         return super().write(vals)
 
-    def _tax_breakdown(self):
-        """`{tax: amount}` for every tax used on this invoice's lines,
-        amount aggregated across all lines it applies to. Calls
-        `tax._compute_amount` directly rather than `compute_all`, since
-        `compute_all` only returns a summed total across every tax in a
-        recordset, not each one's own amount.
-        """
-        self.ensure_one()
-        totals = {}
-        for line in self.invoice_line_ids:
-            base = line.amount_unit * line.quantity
-            for tax in line.tax_ids:
-                totals[tax] = totals.get(tax, 0) + tax._compute_amount(
-                    base, line.quantity
-                )
-        return totals
-
     @api.model
     def _cron_ensure_partitions(self):
         """Keep the forward end of every partitioned table's range

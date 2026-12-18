@@ -32,6 +32,7 @@ class AccountReconcilePart(models.Model):
     _name = "cd.account.reconcile.part"
     _description = "Reconcile Part"
 
+    date = fields.Date(required=True, readonly=True, default=fields.Date.context_today)
     account_id = fields.Many2one("cd.account.account", required=True, readonly=True)
     debit_transfer_id = fields.Many2one(
         "cd.account.transfer", required=True, readonly=True

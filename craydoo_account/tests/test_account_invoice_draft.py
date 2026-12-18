@@ -182,6 +182,94 @@ class TestAccountInvoiceDraft(TransactionCase):
         self.assertEqual(revenue_transfer.credit_account_id, self.credit_account)
         self.assertEqual(revenue_transfer.posted_id.amount, 10000)
 
+    def test_action_post_keeps_invoice_lines_separate(self):
+        """Two lines sharing the same account still post as two separate
+        transfers, not merged into one.
+        """
+        draft = self.env["cd.account.invoice.draft"].create(
+            {
+                "invoice_type": "sale",
+                "billing_partner_id": self.contact.partner_id.id,
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "name": "Line 1",
+                            "amount_unit_currency": 100.0,
+                            "account_id": self.credit_account.id,
+                        }
+                    ),
+                    Command.create(
+                        {
+                            "name": "Line 2",
+                            "amount_unit_currency": 50.0,
+                            "account_id": self.credit_account.id,
+                        }
+                    ),
+                ],
+            }
+        )
+        invoice = draft.invoice_id
+        draft.action_post()
+
+        revenue_transfers = invoice.transfer_ids | invoice.transfer_id
+        self.assertEqual(len(revenue_transfers), 2)
+        self.assertEqual(
+            sorted(revenue_transfers.posted_id.mapped("amount")), [5000, 10000]
+        )
+
+    def test_action_post_sets_tax_tag_ids_from_allocation(self):
+        """A tax leg's posted amount carries its allocation line's own
+        tag_ids, for the VAT report to group by later.
+        """
+        vat_account = self.env["cd.account.account"].create(
+            {
+                "name": "VAT Payable",
+                "code": "2200",
+                "ledger_id": self.ledger.id,
+            }
+        )
+        tag = self.env["cd.account.tax.tag"].create({"name": "Box 1a"})
+        tax = self.env["cd.account.tax"].create(
+            {
+                "name": "21%",
+                "amount_type": "percent",
+                "amount": 21.0,
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "account_id": vat_account.id,
+                            "percentage": 100.0,
+                            "tag_ids": [Command.link(tag.id)],
+                        }
+                    )
+                ],
+            }
+        )
+        draft = self.env["cd.account.invoice.draft"].create(
+            {
+                "invoice_type": "sale",
+                "billing_partner_id": self.contact.partner_id.id,
+                "invoice_line_ids": [
+                    Command.create(
+                        {
+                            "name": "Line",
+                            "amount_unit_currency": 100.0,
+                            "account_id": self.credit_account.id,
+                            "tax_ids": [Command.link(tax.id)],
+                        }
+                    )
+                ],
+            }
+        )
+        invoice = draft.invoice_id
+        draft.action_post()
+
+        tax_transfer = invoice.transfer_id
+        self.assertEqual(tax_transfer.posted_id.tax_tag_ids, tag)
+
+        revenue_transfer = invoice.transfer_ids
+        self.assertFalse(revenue_transfer.posted_id.tax_tag_ids)
+
     def test_action_post_requires_tax_allocation(self):
         """Posting with a tax that has no configured allocation raises."""
         tax = self.env["cd.account.tax"].create(

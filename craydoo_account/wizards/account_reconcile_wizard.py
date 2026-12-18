@@ -31,6 +31,7 @@ class AccountReconcileWizard(models.TransientModel):
         required=True,
         domain="[('credit_account_id', '=', account_id), ('residual_amount', '!=', 0)]",
     )
+    date = fields.Date(required=True, default=fields.Date.context_today)
     amount = fields.Integer(required=True)
 
     def action_reconcile(self):
@@ -53,6 +54,7 @@ class AccountReconcileWizard(models.TransientModel):
 
         self.env["cd.account.reconcile.part"].create(
             {
+                "date": self.date,
                 "account_id": self.account_id.id,
                 "debit_transfer_id": debit.id,
                 "credit_transfer_id": credit.id,
