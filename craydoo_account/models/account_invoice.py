@@ -21,7 +21,11 @@ class AccountInvoice(models.Model):
 
     _name = "cd.account.invoice"
     _description = "Invoice"
-    _inherit = ["cd.account.locked_mixin", "mail.thread"]
+    _inherit = [
+        "cd.account.locked_mixin",
+        "mail.thread",
+        "cd.account.order.amount.mixin",
+    ]
     _order = "date desc, name desc"
 
     name = fields.Char(required=True, copy=False, default="/")
@@ -54,19 +58,6 @@ class AccountInvoice(models.Model):
         "cd.account.journal.entry", copy=False, index=True, readonly=True
     )
 
-    amount_untaxed = UInteger(compute="_compute_amounts", store=True)
-    amount_tax = UInteger(compute="_compute_amounts", store=True)
-    amount_total = UInteger(compute="_compute_amounts", store=True)
-    amount_untaxed_currency = fields.Monetary(
-        compute="_compute_amount_currency", currency_field="currency_id"
-    )
-    amount_tax_currency = fields.Monetary(
-        compute="_compute_amount_currency", currency_field="currency_id"
-    )
-    amount_total_currency = fields.Monetary(
-        compute="_compute_amount_currency", currency_field="currency_id"
-    )
-
     def init(self):
         result = super().init()
         create_index(
@@ -77,14 +68,6 @@ class AccountInvoice(models.Model):
             method="brin",
         )
         return result
-
-    @api.depends("amount_untaxed", "amount_tax", "amount_total", "currency_id")
-    def _compute_amount_currency(self):
-        for inv in self:
-            factor = 10**inv.currency_id.decimal_places if inv.currency_id else 1
-            inv.amount_untaxed_currency = inv.amount_untaxed / factor
-            inv.amount_tax_currency = inv.amount_tax / factor
-            inv.amount_total_currency = inv.amount_total / factor
 
     @api.depends("invoice_line_ids.amount_revenue", "invoice_line_ids.amount_tax")
     def _compute_amounts(self):

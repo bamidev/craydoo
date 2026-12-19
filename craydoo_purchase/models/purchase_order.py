@@ -111,21 +111,7 @@ class PurchaseOrder(models.Model):
                     )
                 )
 
-            tax_amount = amount
-            allocated = 0
-            for i, allocation in enumerate(allocations):
-                if not allocation.account_id:
-                    raise UserError(
-                        self.env._(
-                            "One of %(tax)s's allocations has no destination account.",
-                            tax=tax.name,
-                        )
-                    )
-                if i == len(allocations) - 1:
-                    portion = tax_amount - allocated
-                else:
-                    portion = round(tax_amount * allocation.percentage / 100.0)
-                allocated += portion
+            for allocation, portion in tax._split_amount(amount):
                 legs.append((allocation.account_id, portion))
         return legs
 

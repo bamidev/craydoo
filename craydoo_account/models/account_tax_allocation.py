@@ -4,6 +4,7 @@ TODO: improve this docstring.
 """
 
 from odoo import fields, models
+from odoo.exceptions import UserError
 
 
 class AccountTaxAllocation(models.AbstractModel):
@@ -19,6 +20,35 @@ class AccountTaxAllocation(models.AbstractModel):
         "cd.account.tax.allocation.line", "invoice_tax_id"
     )
     refund_line_ids = fields.One2many("cd.account.tax.allocation.line", "refund_tax_id")
+
+    def _split_amount(self, amount):
+        """`(allocation, portion)` pairs splitting `amount` (minor currency
+        units) across `self.invoice_line_ids` by `percentage` - the last
+        allocation line absorbs the rounding, so the portions always sum
+        to exactly `amount`. Raises if any allocation lacks a destination
+        account; returns `[]` if there are no allocations at all, leaving
+        it to the caller to raise its own contextually-worded error for
+        that case.
+        """
+        self.ensure_one()
+        allocated = 0
+        portions = []
+        allocations = self.invoice_line_ids
+        for i, allocation in enumerate(allocations):
+            if not allocation.account_id:
+                raise UserError(
+                    self.env._(
+                        "One of %(tax)s's allocations has no destination account.",
+                        tax=self.name,
+                    )
+                )
+            if i == len(allocations) - 1:
+                portion = amount - allocated
+            else:
+                portion = round(amount * allocation.percentage / 100.0)
+            allocated += portion
+            portions.append((allocation, portion))
+        return portions
 
 
 class AccountTaxAllocationLine(models.Model):
