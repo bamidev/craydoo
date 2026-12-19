@@ -102,6 +102,7 @@
               enable = true;
               package = pythonInterpreterPackage;
               args = [ "--load-plugins=pylint_odoo" ];
+              require_serial = true;
             };
           };
         };
