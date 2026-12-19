@@ -16,7 +16,6 @@
 
           database = {
             allow_containerization = true;
-            name = "craydoo-test";
           };
 
           odooConfig.options.addons_path = "wax/addons,../..";
