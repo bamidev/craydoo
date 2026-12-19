@@ -50,11 +50,8 @@ class AccountInvoice(models.Model):
     invoice_line_ids = fields.One2many(
         "cd.account.invoice.line", "invoice_id", copy=True
     )
-    transfer_id = fields.Many2one(
-        "cd.account.transfer", copy=False, index=True, readonly=True
-    )
-    transfer_ids = fields.Many2many(
-        "cd.account.transfer", related="transfer_id.linked_ids"
+    entry_id = fields.Many2one(
+        "cd.account.journal.entry", copy=False, index=True, readonly=True
     )
 
     amount_untaxed = UInteger(compute="_compute_amounts", store=True)

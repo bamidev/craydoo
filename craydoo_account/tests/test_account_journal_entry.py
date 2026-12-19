@@ -1,4 +1,4 @@
-"""Tests for `cd.account.transfer`.
+"""Tests for `cd.account.journal.entry`/`.line`.
 
 TODO: improve this docstring.
 """
@@ -8,8 +8,8 @@ from odoo.tests import TransactionCase, tagged
 
 
 @tagged("post_install", "-at_install")
-class TestAccountTransfer(TransactionCase):
-    """Tests for `cd.account.transfer`.
+class TestAccountJournalEntry(TransactionCase):
+    """Tests for `cd.account.journal.entry`/`.line`.
 
     TODO: improve this docstring.
     """
@@ -28,34 +28,32 @@ class TestAccountTransfer(TransactionCase):
             ]
         )
         cls.ledger = ledger
-        journal = cls.env["cd.account.journal"].create(
+        cls.journal = cls.env["cd.account.journal"].create(
             {"name": "Test Journal", "code": "TJ", "ledger_id": ledger.id}
         )
-        cls.entry = cls.env["cd.account.journal.entry"].create(
-            {"journal_id": journal.id}
-        )
 
-    def _post(
-        self, debit_account, credit_account, amount, date, backward_link_id=None
-    ):  # pylint: disable=too-many-arguments,too-many-positional-arguments
-        transfer = self.env["cd.account.transfer"].create(
+    def _post(self, lines, date):
+        """Posts one journal entry with `lines` - a list of `(account,
+        debit, credit)` triples - and returns it.
+        """
+        draft = self.env["cd.account.journal.entry.draft"].create(
             {
                 "date": date,
                 "ledger_id": self.ledger.id,
                 "type": "invoice",
-                "debit_account_id": debit_account.id,
-                "credit_account_id": credit_account.id,
-                "backward_link_id": backward_link_id.id if backward_link_id else False,
-                "entry_id": self.entry.id,
+                "journal_id": self.journal.id,
             }
         )
-        self.env["cd.account.transfer.posted"].create(
+        line_vals_list = [
             {
-                "transfer_id": transfer.id,
-                "amount": amount,
+                "account_id": account.id,
+                "currency_id": self.ledger.currency_id.id,
+                "debit": debit,
+                "credit": credit,
             }
-        )
-        return transfer
+            for account, debit, credit in lines
+        ]
+        return draft.action_post(line_vals_list)
 
     def _balance(self, account, year):
         return self.env["cd.account.fiscal.year.account.balance"].search(
@@ -65,15 +63,15 @@ class TestAccountTransfer(TransactionCase):
             ]
         )
 
-    def test_totals_stay_correct_across_several_transfers(self):
+    def test_totals_stay_correct_across_several_entries(self):
         """Fiscal year account balances stay correct across several
-        transfers, both on the balance itself and on the account's own
+        entries, both on the balance itself and on the account's own
         aggregated totals.
         """
         # All within the same (safely past, never "current") fiscal year.
-        self._post(self.account_a, self.account_b, 100, "2020-01-10")
-        self._post(self.account_b, self.account_c, 50, "2020-02-10")
-        self._post(self.account_a, self.account_c, 30, "2020-03-10")
+        self._post([(self.account_a, 100, 0), (self.account_b, 0, 100)], "2020-01-10")
+        self._post([(self.account_b, 50, 0), (self.account_c, 0, 50)], "2020-02-10")
+        self._post([(self.account_a, 30, 0), (self.account_c, 0, 30)], "2020-03-10")
 
         balance_a = self._balance(self.account_a, 2020)
         balance_b = self._balance(self.account_b, 2020)
@@ -105,8 +103,8 @@ class TestAccountTransfer(TransactionCase):
         """A fiscal year's opening balance equals the previous year's
         closing balance.
         """
-        self._post(self.account_a, self.account_b, 100, "2020-06-01")
-        self._post(self.account_a, self.account_b, 40, "2021-01-15")
+        self._post([(self.account_a, 100, 0), (self.account_b, 0, 100)], "2020-06-01")
+        self._post([(self.account_a, 40, 0), (self.account_b, 0, 40)], "2021-01-15")
 
         balance_2020 = self._balance(self.account_a, 2020)
         balance_2021 = self._balance(self.account_a, 2021)
@@ -125,29 +123,53 @@ class TestAccountTransfer(TransactionCase):
         self.assertEqual(balance_2021.closing_debit, 140)
         self.assertEqual(balance_2021.closing_balance, -140)
 
-    def test_linked_ids_walks_the_whole_chain_both_ways(self):
-        """`linked_ids` follows `backward_link_id`/`forward_link_ids` all
-        the way through the chain, in both directions.
+    def test_entry_and_lines_are_immutable(self):
+        """A posted entry and its lines can't be written to or deleted."""
+        entry = self._post(
+            [(self.account_a, 10, 0), (self.account_b, 0, 10)], "2020-01-01"
+        )
+        with self.assertRaises(UserError):
+            entry.write({"date": "2020-01-02"})
+        with self.assertRaises(UserError):
+            entry.unlink()
+
+        line = entry.line_ids[0]
+        with self.assertRaises(UserError):
+            line.write({"debit": 999})
+        with self.assertRaises(UserError):
+            line.unlink()
+
+    def test_action_post_rejects_unbalanced_lines(self):
+        """Posting a draft whose lines don't balance raises, and creates
+        nothing.
         """
-        t1 = self._post(self.account_a, self.account_b, 10, "2020-01-01")
-        t2 = self._post(
-            self.account_a, self.account_c, 20, "2020-01-01", backward_link_id=t1
+        draft = self.env["cd.account.journal.entry.draft"].create(
+            {
+                "date": "2020-01-01",
+                "ledger_id": self.ledger.id,
+                "type": "invoice",
+                "journal_id": self.journal.id,
+            }
         )
-        t3 = self._post(
-            self.account_b, self.account_c, 30, "2020-01-01", backward_link_id=t2
+        with self.assertRaises(UserError):
+            draft.action_post(
+                [
+                    {
+                        "account_id": self.account_a.id,
+                        "currency_id": self.ledger.currency_id.id,
+                        "debit": 100,
+                        "credit": 0,
+                    },
+                    {
+                        "account_id": self.account_b.id,
+                        "currency_id": self.ledger.currency_id.id,
+                        "debit": 0,
+                        "credit": 90,
+                    },
+                ]
+            )
+        self.assertFalse(
+            self.env["cd.account.journal.entry"].search(
+                [("ledger_id", "=", self.ledger.id)]
+            )
         )
-        # Not part of the chain - no backward link set.
-        t4 = self._post(self.account_a, self.account_b, 40, "2020-01-01")
-
-        self.assertEqual(t1.linked_ids, t2 | t3)
-        self.assertEqual(t2.linked_ids, t1 | t3)
-        self.assertEqual(t3.linked_ids, t1 | t2)
-        self.assertFalse(t4.linked_ids)
-
-    def test_transfer_is_immutable(self):
-        """A posted transfer can't be written to or deleted."""
-        transfer = self._post(self.account_a, self.account_b, 10, "2020-01-01")
-        with self.assertRaises(UserError):
-            transfer.write({"date": "2020-01-02"})
-        with self.assertRaises(UserError):
-            transfer.unlink()

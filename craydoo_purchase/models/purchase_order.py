@@ -9,8 +9,8 @@ from odoo.tools.sql import create_index
 
 
 class PurchaseOrder(models.Model):
-    """A vendor bill, in effect: posting it (`action_confirm`) creates the
-    ledger transfers debiting an expense account per line (falling back to
+    """A vendor bill, in effect: posting it (`action_confirm`) creates one
+    journal entry, debiting an expense account per line (falling back to
     `expense_account_id`) and crediting `payable_account_id` - the mirror
     image of `cd.account.invoice.draft.action_post`, where the constant
     side is debited (receivable) instead of credited (payable).
@@ -51,8 +51,8 @@ class PurchaseOrder(models.Model):
     )
 
     line_ids = fields.One2many("cd.purchase.order.line", "order_id", copy=True)
-    transfer_id = fields.Many2one(
-        "cd.account.transfer", copy=False, index=True, readonly=True
+    entry_id = fields.Many2one(
+        "cd.account.journal.entry", copy=False, index=True, readonly=True
     )
 
     expense_account_id = fields.Many2one(
@@ -158,8 +158,71 @@ class PurchaseOrder(models.Model):
             totals[account] = totals.get(account, 0) + portion
         return list(totals.items())
 
+    def _journal(self, ledger):
+        """The purchase journal to post to, on `ledger`."""
+        journal = self.env["cd.account.journal"].search(
+            [("ledger_id", "=", ledger.id), ("type", "=", "purchase")], limit=1
+        )
+        if not journal:
+            raise UserError(
+                self.env._(
+                    "No purchase journal configured for %(ledger)s.",
+                    ledger=ledger.name,
+                )
+            )
+        return journal
+
+    def _legs(self, expense_account, ledger, payable_account):
+        """`(account, amount)` pairs (amount in minor currency units) for
+        this order, split across expense/tax accounts - raises if any of
+        them doesn't belong to `ledger`, same ledger as `payable_account`.
+        """
+        self.ensure_one()
+        tax_legs = self._tax_legs()
+        expense_amount = self.amount_total - sum(
+            amount for _account, amount in tax_legs
+        )
+        expense_legs = self._expense_legs(expense_amount, expense_account)
+
+        legs = expense_legs + tax_legs
+        for account, _amount in legs:
+            if account.ledger_id != ledger:
+                raise UserError(
+                    self.env._(
+                        "%(account)s doesn't belong to the same ledger as %(payable_account)s.",
+                        account=account.name,
+                        payable_account=payable_account.name,
+                    )
+                )
+        return legs
+
+    def _line_vals_list(self, legs, payable_account, currency):
+        """One credit line on `payable_account` (sized to the total of
+        `legs`) plus one debit line per `(account, amount)` pair in
+        `legs`, ready for `cd.account.journal.entry.draft.action_post`.
+        """
+        total = sum(amount for _account, amount in legs)
+        line_vals_list = [
+            {
+                "account_id": payable_account.id,
+                "currency_id": currency.id,
+                "debit": 0,
+                "credit": total,
+            }
+        ]
+        for account, amount in legs:
+            line_vals_list.append(
+                {
+                    "account_id": account.id,
+                    "currency_id": currency.id,
+                    "debit": amount,
+                    "credit": 0,
+                }
+            )
+        return line_vals_list
+
     def action_confirm(self):
-        """Confirm every order in `self`, posting its ledger transfers.
+        """Confirm every order in `self`, posting its journal entry.
 
         TODO: improve this docstring.
         """
@@ -186,44 +249,22 @@ class PurchaseOrder(models.Model):
                     self.env["ir.sequence"].next_by_code("cd.purchase.order") or "/"
                 )
 
-            tax_legs = order._tax_legs()
-            expense_amount = order.amount_total - sum(
-                amount for _account, amount in tax_legs
+            legs = order._legs(expense_account, ledger, payable_account)
+            entry_draft = self.env["cd.account.journal.entry.draft"].create(
+                {
+                    "date": fields.Date.context_today(self),
+                    "ledger_id": ledger.id,
+                    "type": "purchase",
+                    "billing_contact_id": order.vendor_contact_id.id,
+                    "journal_id": order._journal(ledger).id,
+                }
             )
-            expense_legs = order._expense_legs(expense_amount, expense_account)
+            entry = entry_draft.action_post(
+                order._line_vals_list(legs, payable_account, order.currency_id)
+            )
 
-            legs = expense_legs + tax_legs
-            for account, _amount in legs:
-                if account.ledger_id != ledger:
-                    raise UserError(
-                        self.env._(
-                            "%(account)s doesn't belong to the same ledger as %(payable_account)s.",
-                            account=account.name,
-                            payable_account=payable_account.name,
-                        )
-                    )
-
-            last_transfer = None
-            for account, amount in legs:
-                transfer_draft = self.env["cd.account.transfer.draft"].create(
-                    {
-                        "date": fields.Date.context_today(self),
-                        "ledger_id": ledger.id,
-                        "type": "purchase",
-                        "amount": amount,
-                        "currency_id": order.currency_id.id,
-                        "debit_account_id": account.id,
-                        "credit_account_id": payable_account.id,
-                        "backward_link_id": (
-                            last_transfer.id if last_transfer else False
-                        ),
-                        "billing_contact_id": order.vendor_contact_id.id,
-                    }
-                )
-                last_transfer = transfer_draft.action_post()
-
-            order.transfer_id = last_transfer.id
-            order.date = last_transfer.date
+            order.entry_id = entry.id
+            order.date = entry.date
             order.state = "done"
 
 

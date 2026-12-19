@@ -1,4 +1,4 @@
-"""Reconciliations between debit and credit transfers.
+"""Reconciliations between debit and credit journal entry lines.
 
 TODO: improve this docstring.
 """
@@ -11,7 +11,7 @@ from ..fields import UInteger
 
 class AccountReconcile(models.Model):
     """A group of `cd.account.reconcile.part`s that together fully settle
-    the transfers they reference.
+    the journal entry lines they reference.
 
     TODO: improve this docstring.
     """
@@ -23,8 +23,8 @@ class AccountReconcile(models.Model):
 
 
 class AccountReconcilePart(models.Model):
-    """One matched amount between a debit transfer and a credit transfer
-    on the same account.
+    """One matched amount between a debit line and a credit line on the
+    same account.
 
     TODO: improve this docstring.
     """
@@ -34,15 +34,15 @@ class AccountReconcilePart(models.Model):
 
     date = fields.Date(required=True, readonly=True, default=fields.Date.context_today)
     account_id = fields.Many2one("cd.account.account", required=True, readonly=True)
-    debit_transfer_id = fields.Many2one(
-        "cd.account.transfer", required=True, readonly=True
+    debit_line_id = fields.Many2one(
+        "cd.account.journal.entry.line", required=True, readonly=True
     )
-    credit_transfer_id = fields.Many2one(
-        "cd.account.transfer", required=True, readonly=True
+    credit_line_id = fields.Many2one(
+        "cd.account.journal.entry.line", required=True, readonly=True
     )
     amount = UInteger(required=True, readonly=True)
 
-    @api.constrains("account_id", "debit_transfer_id", "credit_transfer_id")
+    @api.constrains("account_id", "debit_line_id", "credit_line_id")
     def _check_accounts(self):
         for rec in self:
             if not rec.account_id.allow_reconciles:
@@ -52,17 +52,23 @@ class AccountReconcilePart(models.Model):
                         account=rec.account_id.name,
                     )
                 )
-            if rec.debit_transfer_id.debit_account_id != rec.account_id:
+            if (
+                rec.debit_line_id.account_id != rec.account_id
+                or not rec.debit_line_id.debit
+            ):
                 raise ValidationError(
                     self.env._(
-                        "The debit transfer must debit %(account)s.",
+                        "The debit line must be a debit on %(account)s.",
                         account=rec.account_id.name,
                     )
                 )
-            if rec.credit_transfer_id.credit_account_id != rec.account_id:
+            if (
+                rec.credit_line_id.account_id != rec.account_id
+                or not rec.credit_line_id.credit
+            ):
                 raise ValidationError(
                     self.env._(
-                        "The credit transfer must credit %(account)s.",
+                        "The credit line must be a credit on %(account)s.",
                         account=rec.account_id.name,
                     )
                 )

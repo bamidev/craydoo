@@ -21,9 +21,8 @@ class AccountAccount(models.Model):
 
     Creatable and `active` is freely writable, but `ledger_id`/`code` can't
     be changed once set (both are `readonly`). Deleting one is only
-    blocked once a transfer actually references it - see
-    `debit_account_id`/`credit_account_id`'s `ondelete` on
-    `cd.account.transfer`.
+    blocked once a journal entry line actually references it - see
+    `account_id`'s `ondelete` on `cd.account.journal.entry.line`.
     """
 
     _name = "cd.account.account"

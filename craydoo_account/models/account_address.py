@@ -34,7 +34,7 @@ class AccountAddress(models.Model):
 
     Only the *content* is immutable (blocked at the ORM level via `write`
     below, and as a backstop against anything that goes around the ORM, by
-    a Postgres trigger in `_auto_init`) - unlike `cd.account.transfer`, a
+    a Postgres trigger in `_auto_init`) - unlike `cd.account.journal.entry`, a
     row can still be deleted once nothing references it any more; whatever
     eventually links to it is expected to do so with `ondelete='restrict'`,
     so deletion is blocked by that foreign key for as long as it's in use.

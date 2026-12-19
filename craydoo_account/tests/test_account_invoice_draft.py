@@ -89,9 +89,9 @@ class TestAccountInvoiceDraft(TransactionCase):
         with self.assertRaises(UserError):
             draft.action_post()
 
-    def test_action_post_creates_transfer(self):
-        """Posting a draft creates and posts the matching transfer, then
-        deletes the draft.
+    def test_action_post_creates_entry(self):
+        """Posting a draft creates and posts the matching journal entry,
+        then deletes the draft.
         """
         draft = self.env["cd.account.invoice.draft"].create(
             {
@@ -116,20 +116,23 @@ class TestAccountInvoiceDraft(TransactionCase):
         self.assertEqual(
             invoice.billing_address_id.name, self.contact.contact_info_id.display_name
         )
-        transfer = invoice.transfer_id
-        self.assertTrue(transfer)
-        self.assertEqual(transfer.debit_account_id, self.debit_account)
-        self.assertEqual(transfer.credit_account_id, self.credit_account)
-        self.assertEqual(transfer.posted_id.amount, invoice.amount_total)
+        entry = invoice.entry_id
+        self.assertTrue(entry)
+        debit_line = entry.line_ids.filtered(lambda line: line.debit)
+        credit_line = entry.line_ids.filtered(lambda line: line.credit)
+        self.assertEqual(debit_line.account_id, self.debit_account)
+        self.assertEqual(credit_line.account_id, self.credit_account)
+        self.assertEqual(debit_line.debit, invoice.amount_total)
+        self.assertEqual(credit_line.credit, invoice.amount_total)
 
         with self.assertRaises(UserError):
-            transfer.write({"date": "2020-01-02"})
+            entry.write({"date": "2020-01-02"})
         with self.assertRaises(UserError):
-            transfer.unlink()
+            entry.unlink()
 
     def test_action_post_splits_tax_across_allocations(self):
         """Posting splits the invoice total into separate revenue and tax
-        transfer legs.
+        lines under one journal entry.
         """
         vat_account = self.env["cd.account.account"].create(
             {
@@ -167,24 +170,22 @@ class TestAccountInvoiceDraft(TransactionCase):
         invoice = draft.invoice_id
         draft.action_post()
 
-        # transfer_id is the *last* linked transfer - here, the tax leg.
-        tax_transfer = invoice.transfer_id
-        self.assertTrue(tax_transfer.backward_link_id)
-        self.assertEqual(tax_transfer.debit_account_id, self.debit_account)
-        self.assertEqual(tax_transfer.credit_account_id, vat_account)
-        self.assertEqual(tax_transfer.posted_id.amount, 2100)
+        entry = invoice.entry_id
+        debit_line = entry.line_ids.filtered(lambda line: line.debit)
+        self.assertEqual(debit_line.account_id, self.debit_account)
+        self.assertEqual(debit_line.debit, 12100)
 
-        # transfer_ids (transfer_id.linked_ids) finds the rest of the chain.
-        self.assertEqual(invoice.transfer_ids, tax_transfer.linked_ids)
-        revenue_transfer = invoice.transfer_ids
-        self.assertFalse(revenue_transfer.backward_link_id)
-        self.assertEqual(revenue_transfer.debit_account_id, self.debit_account)
-        self.assertEqual(revenue_transfer.credit_account_id, self.credit_account)
-        self.assertEqual(revenue_transfer.posted_id.amount, 10000)
+        revenue_line = entry.line_ids.filtered(
+            lambda line: line.account_id == self.credit_account
+        )
+        self.assertEqual(revenue_line.credit, 10000)
+
+        tax_line = entry.line_ids.filtered(lambda line: line.account_id == vat_account)
+        self.assertEqual(tax_line.credit, 2100)
 
     def test_action_post_keeps_invoice_lines_separate(self):
-        """Two lines sharing the same account still post as two separate
-        transfers, not merged into one.
+        """Two invoice lines sharing the same account still post as two
+        separate journal entry lines, not merged into one.
         """
         draft = self.env["cd.account.invoice.draft"].create(
             {
@@ -211,15 +212,15 @@ class TestAccountInvoiceDraft(TransactionCase):
         invoice = draft.invoice_id
         draft.action_post()
 
-        revenue_transfers = invoice.transfer_ids | invoice.transfer_id
-        self.assertEqual(len(revenue_transfers), 2)
-        self.assertEqual(
-            sorted(revenue_transfers.posted_id.mapped("amount")), [5000, 10000]
+        revenue_lines = invoice.entry_id.line_ids.filtered(
+            lambda line: line.account_id == self.credit_account
         )
+        self.assertEqual(len(revenue_lines), 2)
+        self.assertEqual(sorted(revenue_lines.mapped("credit")), [5000, 10000])
 
     def test_action_post_sets_tax_tag_ids_from_allocation(self):
-        """A tax leg's posted amount carries its allocation line's own
-        tag_ids, for the VAT report to group by later.
+        """A tax line carries its allocation line's own tag_ids, for the
+        VAT report to group by later.
         """
         vat_account = self.env["cd.account.account"].create(
             {
@@ -264,11 +265,14 @@ class TestAccountInvoiceDraft(TransactionCase):
         invoice = draft.invoice_id
         draft.action_post()
 
-        tax_transfer = invoice.transfer_id
-        self.assertEqual(tax_transfer.posted_id.tax_tag_ids, tag)
+        entry = invoice.entry_id
+        tax_line = entry.line_ids.filtered(lambda line: line.account_id == vat_account)
+        self.assertEqual(tax_line.tax_tag_ids, tag)
 
-        revenue_transfer = invoice.transfer_ids
-        self.assertFalse(revenue_transfer.posted_id.tax_tag_ids)
+        revenue_line = entry.line_ids.filtered(
+            lambda line: line.account_id == self.credit_account
+        )
+        self.assertFalse(revenue_line.tax_tag_ids)
 
     def test_action_post_requires_tax_allocation(self):
         """Posting with a tax that has no configured allocation raises."""

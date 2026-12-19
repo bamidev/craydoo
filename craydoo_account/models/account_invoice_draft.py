@@ -165,9 +165,10 @@ class AccountInvoiceDraft(models.Model):
         return partner.payable_account_id or self.env.company.default_payable_account_id
 
     def action_post(self):
-        """Posts every draft in `self`: creates its `cd.account.invoice`
-        transfer legs (split across tax/revenue accounts), locks the
-        underlying invoice, then deletes the draft.
+        """Posts every draft in `self`: creates its `cd.account.invoice`'s
+        journal entry (one debit line for the receivable/payable account,
+        one credit line per tax/revenue split), locks the underlying
+        invoice, then deletes the draft.
 
         TODO: improve this docstring.
         """
@@ -195,21 +196,41 @@ class AccountInvoiceDraft(models.Model):
                 )
 
             legs = self._legs(invoice, debit_account, ledger)
+            total = sum(amount for _account, amount, _tag_ids, _source in legs)
+            line_vals_list = [
+                {
+                    "account_id": debit_account.id,
+                    "currency_id": invoice.currency_id.id,
+                    "debit": total,
+                    "credit": 0,
+                }
+            ]
+            for account, amount, tag_ids, source in legs:
+                line_vals_list.append(
+                    {
+                        "account_id": account.id,
+                        "currency_id": invoice.currency_id.id,
+                        "debit": 0,
+                        "credit": amount,
+                        "source_model": source._name,
+                        "source_record_id": source.id,
+                        "tax_tag_ids": tag_ids.ids,
+                    }
+                )
 
-            entry = self.env["cd.account.journal.entry"].create(
-                {"journal_id": draft.journal_id.id}
+            entry_draft = self.env["cd.account.journal.entry.draft"].create(
+                {
+                    "date": fields.Date.context_today(self),
+                    "ledger_id": ledger.id,
+                    "type": "invoice",
+                    "billing_contact_id": partner.contact_info_id.id,
+                    "journal_id": draft.journal_id.id,
+                }
             )
-            last_transfer = entry._create_transfer_chain(
-                fields.Date.context_today(self),
-                ledger,
-                invoice.currency_id,
-                debit_account,
-                partner.contact_info_id,
-                legs,
-            )
+            entry = entry_draft.action_post(line_vals_list)
 
-            invoice.transfer_id = last_transfer.id
-            invoice.date = last_transfer.date
+            invoice.entry_id = entry.id
+            invoice.date = entry.date
 
             invoice.locked = True
             draft.unlink()

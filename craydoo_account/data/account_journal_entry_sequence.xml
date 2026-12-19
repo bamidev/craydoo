@@ -1,0 +1,8 @@
+<odoo noupdate="1">
+    <record id="seq_account_journal_entry" model="ir.sequence">
+        <field name="name">Journal Entry</field>
+        <field name="code">cd.account.journal.entry</field>
+        <field name="prefix">JE/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

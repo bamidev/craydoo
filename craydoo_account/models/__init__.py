@@ -12,13 +12,12 @@ from . import account_ledger
 from . import account_fiscal_year
 from . import account_account
 from . import account_chart
-from . import account_transfer
+from . import account_journal_entry
 from . import account_journal
 from . import account_reconcile
 from . import account_tax_tag
 from . import account_tax_allocation
 from . import account_tax
 from . import res_company
-from . import res_config_settings
 from . import account_invoice
 from . import account_invoice_draft
