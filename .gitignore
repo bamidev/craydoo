@@ -1,2 +1,4 @@
 .ropeproject
 __pycache__
+.github/ci/wax
+.github/ci/repos.lock

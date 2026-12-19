@@ -18,7 +18,19 @@ jobs:
         uses: actions/checkout@v3
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@main
+      - name: Install Docker
+        run: sudo apt install -y podman
       - name: Check formatting
         run: nix --extra-experimental-features 'nix-command flakes' flake check
       - name: Run unit tests
-        run: echo TODO
+        env:
+          WAX_CONTAINERIZED_DB: "1"
+        run: |
+          mkdir -p .github/ci/wax/log
+          cd .github/ci
+          MODULES="base,$(cd ../.. && ls -d craydoo_*/ | tr -d '/' | paste -sd, -)"
+          nix --extra-experimental-features 'nix-command flakes' develop --command bash -c "
+            set -e
+            build
+            run --test-enable --stop-after-init -i $MODULES
+          "
