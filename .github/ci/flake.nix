@@ -2,7 +2,7 @@
   description = "Wax environment used by CI to run craydoo's test suite.";
 
   inputs = {
-    wax.url = "github:bamidev/wax";
+    wax.url = "github:bamidev/wax/dev";
     nixpkgs.follows = "wax/nixpkgs";
   };
 
