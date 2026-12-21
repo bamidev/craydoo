@@ -18,7 +18,7 @@
             allow_containerization = true;
           };
 
-          odooConfig.options.addons_path = "wax/addons,../..";
+          odooConfig.options.addons_path = "wax/addons,.";
 
           repos.spec.odoo = {
             url = "https://github.com/odoo/odoo.git";
