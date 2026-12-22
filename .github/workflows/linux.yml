@@ -26,12 +26,11 @@ jobs:
         env:
           WAX_CONTAINERIZED_DB: "1"
         run: |
-          mkdir -p .github/ci/wax/log
-          cd .github/ci
-          MODULES=$(cd ../.. && ls -d craydoo_*/ | tr -d '/' | paste -sd, -)
-          TEST_TAGS=$(cd ../.. && ls -d craydoo_*/ | tr -d '/' | sed 's#^#/#' | paste -sd, -)
-          nix --extra-experimental-features 'nix-command flakes' develop --command bash -c "
+          MODULES=$(ls -d craydoo_*/ | tr -d '/' | paste -sd, -)
+          TEST_TAGS=$(ls -d craydoo_*/ | tr -d '/' | sed 's#^#/#' | paste -sd, -)
+          nix --extra-experimental-features 'nix-command flakes' develop .github/ci --command bash -c "
             set -ex
+            mkdir -p wax/log
             build
             echo Testing modules: $MODULES
             run --test-enable --stop-after-init --test-tags "$TEST_TAGS" -i $MODULES
